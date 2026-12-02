@@ -2,13 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { ApplyAiLogo } from '@/components/ApplyAiLogo';
 import {
-  Sparkles,
   User,
-  Mail,
-  Phone,
-  MapPin,
   FileText,
   Sliders,
   ShieldCheck,
@@ -17,10 +13,7 @@ import {
   Check,
   ArrowLeft,
   Upload,
-  Zap,
   PlusCircle,
-  Clock,
-  Settings as SettingsIcon,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -72,21 +65,13 @@ export const SettingsView: React.FC = () => {
 
             <span className="text-muted-2">|</span>
 
-            <div className="flex items-center space-x-2">
-              <div className="w-7 h-7 rounded-lg bg-purple-600 flex items-center justify-center shadow-md shadow-purple-600/20">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-              <span className="font-bold text-ink text-base tracking-tight">
-                ApplyAI
-              </span>
-            </div>
+            <ApplyAiLogo size="sm" withText textClassName="text-ink text-base" />
           </div>
 
           <div className="flex items-center space-x-3">
-            <ThemeToggle />
             <Link
               href="/analyze"
-              className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center space-x-1.5 shadow-md shadow-purple-600/20 cursor-pointer"
+              className="bg-ink hover:bg-emerald-700 text-canvas text-xs font-semibold px-3.5 py-2 rounded-xl transition-all flex items-center space-x-1.5 shadow-brutal-sm cursor-pointer"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span>New Analysis</span>
@@ -101,11 +86,8 @@ export const SettingsView: React.FC = () => {
           {/* Title Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line-soft pb-5">
             <div>
-              <div className="inline-flex items-center space-x-1.5 text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-md border border-purple-200/80 uppercase tracking-wider mb-1">
-                <SettingsIcon className="w-3.5 h-3.5 text-purple-600" />
-                <span>Workspace Preferences</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+              
+              <h1 className="text-2xl sm:text-3xl font-medium text-ink tracking-tight">
                 Settings & Preferences
               </h1>
               <p className="text-xs sm:text-sm text-muted font-normal mt-0.5">
@@ -115,7 +97,7 @@ export const SettingsView: React.FC = () => {
 
             <button
               type="submit"
-              className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-md shadow-purple-600/20 flex items-center space-x-1.5 shrink-0 cursor-pointer"
+              className="bg-ink hover:bg-emerald-700 text-canvas text-xs font-semibold px-4 py-2.5 rounded-xl transition-all shadow-brutal-sm flex items-center space-x-1.5 shrink-0 cursor-pointer"
             >
               {savedSuccess ? (
                 <>
@@ -144,15 +126,15 @@ export const SettingsView: React.FC = () => {
           )}
 
           {/* Section 1: Candidate Profile */}
-          <div className="p-6 rounded-2xl bg-surface border border-line-soft space-y-5 shadow-sm">
-            <h2 className="text-sm font-bold text-ink flex items-center gap-2 border-b border-line-soft pb-3">
+          <div className="p-6 rounded-2xl bg-surface border border-line-soft space-y-5 shadow-brutal-xs">
+            <h2 className="text-sm font-medium text-ink flex items-center gap-2 border-b border-line-soft pb-3">
               <User className="w-4 h-4 text-purple-600" />
               <span>Candidate Profile</span>
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-ink">
                   Full Name
                 </label>
                 <input
@@ -164,7 +146,7 @@ export const SettingsView: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-ink">
                   Target Job Title
                 </label>
                 <input
@@ -176,7 +158,7 @@ export const SettingsView: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-ink">
                   Email Address
                 </label>
                 <input
@@ -188,7 +170,7 @@ export const SettingsView: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-ink">
                   Phone Number
                 </label>
                 <input
@@ -200,7 +182,7 @@ export const SettingsView: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-ink">
                   Location
                 </label>
                 <input
@@ -212,7 +194,7 @@ export const SettingsView: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-ink">
                   LinkedIn URL
                 </label>
                 <input
@@ -226,8 +208,8 @@ export const SettingsView: React.FC = () => {
           </div>
 
           {/* Section 2: Default Resume */}
-          <div className="p-6 rounded-2xl bg-surface border border-line-soft space-y-4 shadow-sm">
-            <h2 className="text-sm font-bold text-ink flex items-center gap-2 border-b border-line-soft pb-3">
+          <div className="p-6 rounded-2xl bg-surface border border-line-soft space-y-4 shadow-brutal-xs">
+            <h2 className="text-sm font-medium text-ink flex items-center gap-2 border-b border-line-soft pb-3">
               <FileText className="w-4 h-4 text-purple-600" />
               <span>Default Master Resume</span>
             </h2>
@@ -238,7 +220,7 @@ export const SettingsView: React.FC = () => {
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-ink">Anurag_Chaudhary_Resume.pdf</p>
+                  <p className="text-xs font-semibold text-ink">Anurag_Chaudhary_Resume.pdf</p>
                   <p className="text-[11px] text-muted font-medium">2.4 MB • Active Master Resume</p>
                 </div>
               </div>
@@ -268,15 +250,15 @@ export const SettingsView: React.FC = () => {
           </div>
 
           {/* Section 3: AI & Application Preferences */}
-          <div className="p-6 rounded-2xl bg-surface border border-line-soft space-y-5 shadow-sm">
-            <h2 className="text-sm font-bold text-ink flex items-center gap-2 border-b border-line-soft pb-3">
+          <div className="p-6 rounded-2xl bg-surface border border-line-soft space-y-5 shadow-brutal-xs">
+            <h2 className="text-sm font-medium text-ink flex items-center gap-2 border-b border-line-soft pb-3">
               <Sliders className="w-4 h-4 text-purple-600" />
               <span>AI & Generation Preferences</span>
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-ink">
                   Default Cover Letter Tone
                 </label>
                 <div className="grid grid-cols-3 gap-1.5 text-xs font-semibold">
@@ -287,7 +269,7 @@ export const SettingsView: React.FC = () => {
                       onClick={() => setDefaultTone(t)}
                       className={`py-2 rounded-xl border text-center transition-all cursor-pointer ${
                         defaultTone === t
-                          ? 'bg-purple-50 text-purple-700 border-purple-300 font-bold shadow-xs'
+                          ? 'bg-purple-50 text-purple-700 border-purple-300 font-semibold shadow-xs'
                           : 'bg-canvas text-ink border-line-soft hover:bg-surface-2'
                       }`}
                     >
@@ -298,7 +280,7 @@ export const SettingsView: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-ink">
                   Default Cover Letter Length
                 </label>
                 <div className="grid grid-cols-3 gap-1.5 text-xs font-semibold">
@@ -309,7 +291,7 @@ export const SettingsView: React.FC = () => {
                       onClick={() => setDefaultLength(l)}
                       className={`py-2 rounded-xl border text-center transition-all cursor-pointer ${
                         defaultLength === l
-                          ? 'bg-purple-50 text-purple-700 border-purple-300 font-bold shadow-xs'
+                          ? 'bg-purple-50 text-purple-700 border-purple-300 font-semibold shadow-xs'
                           : 'bg-canvas text-ink border-line-soft hover:bg-surface-2'
                       }`}
                     >
@@ -342,8 +324,8 @@ export const SettingsView: React.FC = () => {
           </div>
 
           {/* Section 4: API & Engine Status */}
-          <div className="p-6 rounded-2xl bg-surface border border-line-soft space-y-3 shadow-sm">
-            <h2 className="text-sm font-bold text-ink flex items-center gap-2 border-b border-line-soft pb-3">
+          <div className="p-6 rounded-2xl bg-surface border border-line-soft space-y-3 shadow-brutal-xs">
+            <h2 className="text-sm font-medium text-ink flex items-center gap-2 border-b border-line-soft pb-3">
               <Server className="w-4 h-4 text-purple-600" />
               <span>Engine & API Connection</span>
             </h2>
@@ -358,17 +340,17 @@ export const SettingsView: React.FC = () => {
             <div className="flex items-center justify-between text-xs pt-1">
               <span className="text-muted font-medium">Connection Status</span>
               {connectionStatus === 'connected' ? (
-                <span className="text-emerald-700 font-bold flex items-center gap-1.5 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
+                <span className="text-emerald-700 font-semibold flex items-center gap-1.5 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                   Connected to FastAPI Engine
                 </span>
               ) : connectionStatus === 'checking' ? (
-                <span className="text-amber-700 font-bold flex items-center gap-1.5 bg-amber-50 px-2.5 py-0.5 rounded border border-amber-200">
+                <span className="text-amber-700 font-semibold flex items-center gap-1.5 bg-amber-50 px-2.5 py-0.5 rounded border border-amber-200">
                   <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
                   Checking / Waking Up Engine...
                 </span>
               ) : (
-                <span className="text-rose-700 font-bold flex items-center gap-1.5 bg-rose-50 px-2.5 py-0.5 rounded border border-rose-200">
+                <span className="text-rose-700 font-semibold flex items-center gap-1.5 bg-rose-50 px-2.5 py-0.5 rounded border border-rose-200">
                   <span className="w-2 h-2 rounded-full bg-rose-500"></span>
                   Disconnected (Check Backend URL)
                 </span>
@@ -380,7 +362,7 @@ export const SettingsView: React.FC = () => {
           <div className="flex justify-end pt-2">
             <button
               type="submit"
-              className="bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs px-6 py-3 rounded-xl transition-all shadow-md shadow-purple-600/20 flex items-center space-x-2 cursor-pointer"
+              className="bg-ink hover:bg-emerald-700 text-canvas font-semibold text-xs px-6 py-3 rounded-xl transition-all shadow-brutal-sm flex items-center space-x-2 cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>Save All Settings</span>

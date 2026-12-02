@@ -52,7 +52,7 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({
             cx={dimensions.size / 2}
             cy={dimensions.size / 2}
             r={radius}
-            className="stroke-slate-100"
+            className="stroke-surface-2"
             strokeWidth={dimensions.strokeWidth}
             fill="transparent"
           />
@@ -71,15 +71,15 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({
         </svg>
 
         <div className="absolute flex flex-col items-center justify-center text-center">
-          <span className={`${dimensions.fontSize} font-extrabold tracking-tight text-ink`}>
+          <span className={`${dimensions.fontSize} font-semibold tracking-tight text-ink`}>
             {Math.round(normalizedScore)}%
           </span>
         </div>
       </div>
 
       <div className="mt-3 text-center">
-        <p className="text-xs text-muted uppercase font-bold tracking-wider">{title}</p>
-        <span className={`inline-block mt-1 text-xs font-bold px-3 py-1 rounded-full border ${badgeColor}`}>
+        <p className="text-xs text-muted font-semibold">{title}</p>
+        <span className={`inline-block mt-1 text-xs font-semibold px-3 py-1 rounded-full border ${badgeColor}`}>
           {badgeText}
         </span>
       </div>

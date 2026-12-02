@@ -22,7 +22,7 @@ export default function TailoredResumePage() {
   if (isLoading || !isAuthenticated) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center">
-        <div className="flex items-center space-x-3 text-emerald-500 font-bold text-sm">
+        <div className="flex items-center space-x-3 text-emerald-500 font-semibold text-sm">
           <Loader2 className="w-5 h-5 animate-spin" />
           <span>Authenticating...</span>
         </div>

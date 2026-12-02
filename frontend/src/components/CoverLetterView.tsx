@@ -3,10 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ApplyAiLogo } from '@/components/ApplyAiLogo';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import {
-  Sparkles,
-
   ArrowRight,
   Download,
   Copy,
@@ -14,11 +11,8 @@ import {
   CheckCircle2,
   ShieldCheck,
   ArrowLeft,
-  RefreshCw,
-  Mail,
   Sliders,
   FileText,
-  Send,
   Zap,
   RotateCw,
 } from 'lucide-react';
@@ -82,25 +76,24 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
       <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans">
         <header className="bg-surface border-b border-line-soft h-16 flex items-center justify-between px-6">
           <div className="flex items-center space-x-2">
-            <div className="w-7 h-7 rounded-lg bg-purple-600 flex items-center justify-center shadow-md">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
-            <span className="font-bold text-ink text-base">ApplyAI</span>
+            <div className="w-7 h-7 rounded-lg bg-purple-600 flex items-center justify-center shadow-brutal-sm">
+              </div>
+            <span className="font-semibold text-ink text-base">ApplyAI</span>
           </div>
         </header>
         <main className="max-w-3xl mx-auto px-4 py-16 text-center space-y-6">
-          <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center mx-auto text-purple-600 shadow-sm">
+          <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center mx-auto text-purple-600 shadow-brutal-xs">
             <FileText className="w-8 h-8" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-ink">No Cover Letter Session Active</h2>
+            <h2 className="text-2xl font-medium text-ink">No Cover Letter Session Active</h2>
             <p className="text-muted text-sm max-w-md mx-auto">
               Upload your PDF resume and target job posting URL to generate your personalized cover letter and job application email.
             </p>
           </div>
           <Link
             href="/analyze"
-            className="inline-flex items-center space-x-2 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"
+            className="inline-flex items-center space-x-2 bg-ink hover:bg-emerald-700 text-canvas font-semibold text-xs px-6 py-3 rounded-xl shadow-brutal-sm transition-all cursor-pointer"
           >
             <span>Analyze Job & Generate Cover Letter</span>
             <ArrowRight className="w-4 h-4" />
@@ -179,11 +172,6 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
           </div>
 
           <div className="flex items-center space-x-3">
-            <ThemeToggle />
-            <span className="hidden sm:inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>AI Validation Passed</span>
-            </span>
           </div>
         </div>
       </header>
@@ -193,10 +181,8 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line-soft pb-5">
           <div>
-            <div className="inline-flex items-center space-x-1.5 text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-md border border-purple-200/80 uppercase tracking-wider mb-1">
-              <span>Step 5 of 5 • Final Application</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+            <p className="text-[13px] text-muted mb-2">Step 5 of 5 · Cover letter</p>
+            <h1 className="text-2xl sm:text-3xl font-medium text-ink tracking-tight">
               Cover Letter
             </h1>
             <p className="text-xs sm:text-sm text-muted font-normal mt-0.5">
@@ -212,7 +198,7 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
                 onClick={() => setDocType('letter')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   docType === 'letter'
-                    ? 'bg-surface text-purple-700 shadow-xs font-bold'
+                    ? 'bg-surface text-purple-700 shadow-xs font-semibold'
                     : 'text-ink hover:text-ink'
                 }`}
               >
@@ -222,7 +208,7 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
                 onClick={() => setDocType('email')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   docType === 'email'
-                    ? 'bg-surface text-purple-700 shadow-xs font-bold'
+                    ? 'bg-surface text-purple-700 shadow-xs font-semibold'
                     : 'text-ink hover:text-ink'
                 }`}
               >
@@ -252,7 +238,7 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
             <button
               onClick={handleDownload}
               disabled={isExporting}
-              className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md shadow-purple-600/20 transition-all flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-ink hover:bg-emerald-700 text-canvas font-semibold text-xs shadow-brutal-sm transition-all flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{isExporting ? 'Generating PDF...' : 'Download PDF'}</span>
@@ -265,13 +251,13 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Cover Letter / Email Document Sheet */}
           <div className="lg:col-span-8 space-y-4">
-            <div className="bg-surface border border-line-soft rounded-2xl p-8 sm:p-12 shadow-lg shadow-slate-200/50 min-h-[680px] font-sans relative">
+            <div className="bg-surface border border-line-soft rounded-2xl p-8 sm:p-12 shadow-brutal-md shadow-brutal-sm min-h-[680px] font-sans relative">
               {docType === 'letter' ? (
                 /* Standard Formal Cover Letter View */
                 <div className="space-y-6 max-w-2xl mx-auto text-ink text-[15px] leading-[1.6]">
                   {/* Sender Header */}
                   <div className="border-b border-line-soft pb-4">
-                    <h2 className="text-xl font-bold text-ink">{candidateName}</h2>
+                    <h2 className="text-xl font-medium text-ink">{candidateName}</h2>
                     <p className="text-xs text-muted font-medium">
                       {[candidateLocation, candidateEmail, candidatePhone, candidateLinkedin, candidateGithub].filter(Boolean).join(' • ')}
                     </p>
@@ -282,7 +268,7 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
 
                   {/* Recipient */}
                   <div className="text-xs text-ink space-y-0.5 font-medium">
-                    <p className="font-bold text-ink">Hiring Manager / Recruitment Team</p>
+                    <p className="font-semibold text-ink">Hiring Manager / Recruitment Team</p>
                     <p className="font-semibold text-ink">{company}</p>
                     {location && <p>{location}</p>}
                   </div>
@@ -297,12 +283,12 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
                 <div className="space-y-5 max-w-2xl mx-auto">
                   <div className="p-4 rounded-xl bg-canvas border border-line-soft space-y-2">
                     <div className="flex items-center space-x-2 text-xs font-semibold text-ink">
-                      <span className="text-muted-2 w-16 uppercase shrink-0">Subject:</span>
-                      <span className="font-bold text-ink">{emailSubject}</span>
+                      <span className="text-muted-2 w-16 shrink-0">Subject:</span>
+                      <span className="font-semibold text-ink">{emailSubject}</span>
                     </div>
                     <div className="flex items-center space-x-2 text-xs font-semibold text-ink border-t border-line-soft pt-2">
-                      <span className="text-muted-2 w-16 uppercase shrink-0">To:</span>
-                      <span className="text-purple-700 font-bold">{emailRecipient}</span>
+                      <span className="text-muted-2 w-16 shrink-0">To:</span>
+                      <span className="text-purple-700 font-semibold">{emailRecipient}</span>
                     </div>
                   </div>
 
@@ -310,7 +296,7 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
                     {emailBodyText}
                     {(!emailBodyText?.includes(candidateName) && (candidatePhone || candidateEmail)) && (
                       <div className="mt-4 pt-3 border-t border-line-soft text-xs text-ink space-y-0.5">
-                        <p className="font-bold text-ink">{candidateName}</p>
+                        <p className="font-semibold text-ink">{candidateName}</p>
                         {candidateEmail && <p>Email: {candidateEmail}</p>}
                         {candidatePhone && <p>Phone: {candidatePhone}</p>}
                         {candidateLinkedin && <p>LinkedIn: {candidateLinkedin}</p>}
@@ -332,12 +318,11 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
               className="bg-surface border border-line-soft rounded-2xl p-5 shadow-xs space-y-4"
             >
               <div className="flex items-center space-x-2 border-b border-line-soft pb-3">
-                <Sparkles className="w-4 h-4 text-purple-600" />
-                <h3 className="text-sm font-bold text-ink">AI Summary</h3>
+                <h3 className="text-sm font-medium text-ink">AI Summary</h3>
               </div>
 
               <div className="space-y-2 text-xs text-ink font-medium">
-                <p className="text-muted-2 text-[11px] uppercase tracking-wider font-bold">
+                <p className="text-muted-2 text-[11px] font-semibold">
                   Generated from:
                 </p>
                 <div className="space-y-1.5">
@@ -366,17 +351,17 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
             >
               <div className="flex items-center space-x-2 border-b border-line-soft pb-3">
                 <Zap className="w-4 h-4 text-purple-600" />
-                <h3 className="text-sm font-bold text-ink">Why this letter?</h3>
+                <h3 className="text-sm font-medium text-ink">Why this letter?</h3>
               </div>
 
               <div className="space-y-3">
                 {/* Profile matches */}
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold text-muted-2 uppercase tracking-wider block">
+                  <span className="text-[11px] font-semibold text-muted-2 block">
                     Based on your profile
                   </span>
                   <div className="flex flex-wrap gap-1.5">
-                    {['Python', 'FastAPI', 'Docker', 'REST APIs'].map((skill) => (
+                    {(data?.match?.matched_skills ?? []).slice(0, 6).map((skill) => (
                       <span
                         key={skill}
                         className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md"
@@ -389,11 +374,11 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
 
                 {/* Role requirements */}
                 <div className="space-y-1.5 pt-1">
-                  <span className="text-[11px] font-bold text-muted-2 uppercase tracking-wider block">
+                  <span className="text-[11px] font-semibold text-muted-2 block">
                     Matched with the role
                   </span>
                   <div className="flex flex-wrap gap-1.5">
-                    {['Backend development', 'API development', 'Distributed systems'].map((req) => (
+                    {(data?.match?.matched_keywords ?? []).slice(0, 5).map((req) => (
                       <span
                         key={req}
                         className="text-[11px] font-semibold text-purple-800 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-md"
@@ -407,7 +392,7 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
 
               {/* AI Safety Box */}
               <div className="p-3.5 rounded-xl bg-canvas border border-line-soft space-y-1 mt-2">
-                <div className="flex items-center space-x-1.5 text-xs font-bold text-ink">
+                <div className="flex items-center space-x-1.5 text-xs font-semibold text-ink">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
                   <span>AI Safety Assurance</span>
                 </div>
@@ -426,12 +411,12 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
             >
               <div className="flex items-center space-x-2 border-b border-line-soft pb-3">
                 <Sliders className="w-4 h-4 text-purple-600" />
-                <h3 className="text-sm font-bold text-ink">Customization</h3>
+                <h3 className="text-sm font-medium text-ink">Customization</h3>
               </div>
 
               {/* Tone Selection */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-muted-2 uppercase tracking-wider block">
+                <label className="text-[11px] font-semibold text-muted-2 block">
                   Writing Tone
                 </label>
                 <div className="grid grid-cols-3 gap-1.5 text-xs font-semibold">
@@ -441,7 +426,7 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
                       onClick={() => setTone(t)}
                       className={`py-1.5 px-2 rounded-lg border text-center transition-all ${
                         tone === t
-                          ? 'bg-purple-50 text-purple-700 border-purple-300 font-bold'
+                          ? 'bg-purple-50 text-purple-700 border-purple-300 font-semibold'
                           : 'bg-surface text-ink border-line-soft hover:bg-canvas'
                       }`}
                     >
@@ -453,7 +438,7 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
 
               {/* Length Selection */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-muted-2 uppercase tracking-wider block">
+                <label className="text-[11px] font-semibold text-muted-2 block">
                   Length
                 </label>
                 <div className="grid grid-cols-3 gap-1.5 text-xs font-semibold">
@@ -463,7 +448,7 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
                       onClick={() => setLength(l)}
                       className={`py-1.5 px-2 rounded-lg border text-center transition-all ${
                         length === l
-                          ? 'bg-purple-50 text-purple-700 border-purple-300 font-bold'
+                          ? 'bg-purple-50 text-purple-700 border-purple-300 font-semibold'
                           : 'bg-surface text-ink border-line-soft hover:bg-canvas'
                       }`}
                     >
@@ -477,7 +462,7 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
               <button
                 onClick={handleRegenerate}
                 disabled={isRegenerating}
-                className="w-full py-2.5 rounded-xl bg-surface-2 hover:bg-line-soft text-ink font-bold text-xs transition-colors flex items-center justify-center space-x-2 cursor-pointer mt-2"
+                className="w-full py-2.5 rounded-xl bg-surface-2 hover:bg-line-soft text-ink font-semibold text-xs transition-colors flex items-center justify-center space-x-2 cursor-pointer mt-2"
               >
                 <RotateCw className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin text-purple-600' : ''}`} />
                 <span>{isRegenerating ? 'Regenerating...' : 'Regenerate'}</span>
@@ -491,18 +476,18 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.2 }}
-          className="border-[2.5px] border-line bg-ink text-canvas rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-brutal-md"
+          className="border border-line bg-surface-2 text-ink rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-brutal-md"
         >
           <div className="space-y-2">
-            <h3 className="text-xl font-bold font-heading">Your application is ready.</h3>
-            <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-emerald-400 pt-1">
-              <span className="flex items-center gap-1.5 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+            <h3 className="text-xl font-medium font-heading">Your application is ready.</h3>
+            <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-emerald-600 pt-1">
+              <span className="flex items-center gap-1.5 bg-surface px-3 py-1 rounded-full border border-line">
                 <Check className="w-3.5 h-3.5" /> Job analyzed
               </span>
-              <span className="flex items-center gap-1.5 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+              <span className="flex items-center gap-1.5 bg-surface px-3 py-1 rounded-full border border-line">
                 <Check className="w-3.5 h-3.5" /> Resume tailored
               </span>
-              <span className="flex items-center gap-1.5 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+              <span className="flex items-center gap-1.5 bg-surface px-3 py-1 rounded-full border border-line">
                 <Check className="w-3.5 h-3.5" /> Cover letter generated
               </span>
             </div>
@@ -512,7 +497,7 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
             {onStartNewApplication ? (
               <button
                 onClick={onStartNewApplication}
-                className="px-7 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-purple-600/30 transition-all flex items-center space-x-2 hover:-translate-y-0.5 cursor-pointer"
+                className="px-7 py-3 rounded-xl bg-ink hover:bg-emerald-700 text-canvas font-semibold text-xs sm:text-sm shadow-brutal-md transition-all flex items-center space-x-2 hover:-translate-y-0.5 cursor-pointer"
               >
                 <span>Start New Application</span>
                 <ArrowRight className="w-4 h-4" />
@@ -520,7 +505,7 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
             ) : (
               <Link
                 href="/analyze"
-                className="px-7 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-purple-600/30 transition-all flex items-center space-x-2 hover:-translate-y-0.5 cursor-pointer"
+                className="px-7 py-3 rounded-xl bg-ink hover:bg-emerald-700 text-canvas font-semibold text-xs sm:text-sm shadow-brutal-md transition-all flex items-center space-x-2 hover:-translate-y-0.5 cursor-pointer"
               >
                 <span>Start New Application</span>
                 <ArrowRight className="w-4 h-4" />
@@ -530,14 +515,14 @@ export const CoverLetterView: React.FC<CoverLetterViewProps> = ({
             {onBackToDashboard ? (
               <button
                 onClick={onBackToDashboard}
-                className="px-5 py-3 rounded-xl bg-canvas/10 hover:bg-canvas/15 text-canvas font-semibold text-xs sm:text-sm border-2 border-canvas/20 transition-colors"
+                className="px-5 py-3 rounded-xl bg-surface hover:bg-canvas text-ink font-semibold text-xs sm:text-sm border border-line transition-colors"
               >
                 ← Back to Analysis
               </button>
             ) : (
               <Link
                 href="/dashboard"
-                className="px-5 py-3 rounded-xl bg-canvas/10 hover:bg-canvas/15 text-canvas font-semibold text-xs sm:text-sm border-2 border-canvas/20 transition-colors"
+                className="px-5 py-3 rounded-xl bg-surface hover:bg-canvas text-ink font-semibold text-xs sm:text-sm border border-line transition-colors"
               >
                 ← Back to Analysis
               </Link>

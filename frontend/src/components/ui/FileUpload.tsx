@@ -56,7 +56,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
   return (
     <div className="w-full">
-      <label className="block text-xs font-bold uppercase tracking-wider text-muted mb-2">
+      <label className="block text-xs font-semibold text-muted mb-2">
         {label}
       </label>
 
@@ -79,7 +79,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all duration-300 ${
+            className={`border border-dashed rounded-xl p-6 text-center cursor-pointer transition-all duration-300 ${
               isDragging
                 ? 'border-emerald-500 bg-emerald-50 scale-[1.01]'
                 : 'border-line-soft hover:border-emerald-500 bg-canvas/50 hover:bg-emerald-50/30'
@@ -91,7 +91,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
               </div>
               <div>
                 <p className="text-sm font-semibold text-ink">
-                  <span className="text-emerald-600 font-bold">Click to upload</span> or drag and drop
+                  <span className="text-emerald-600 font-semibold">Click to upload</span> or drag and drop
                 </p>
                 <p className="text-xs text-muted mt-1">PDF Resume files supported (Max 10MB)</p>
               </div>
@@ -106,11 +106,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             className="flex items-center justify-between p-4 rounded-xl border border-emerald-300 bg-emerald-50/80"
           >
             <div className="flex items-center space-x-3 overflow-hidden">
-              <div className="w-10 h-10 rounded-lg bg-emerald-200 flex items-center justify-center text-emerald-800 shrink-0 font-bold">
+              <div className="w-10 h-10 rounded-lg bg-emerald-200 flex items-center justify-center text-emerald-800 shrink-0 font-semibold">
                 <FileText className="w-5 h-5" />
               </div>
               <div className="truncate">
-                <p className="text-sm font-bold text-ink truncate">{selectedFile.name}</p>
+                <p className="text-sm font-semibold text-ink truncate">{selectedFile.name}</p>
                 <p className="text-xs text-emerald-700 flex items-center space-x-1 mt-0.5 font-medium">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Ready for parsing ({(selectedFile.size / 1024).toFixed(1)} KB)</span>

@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "src/components/JobAnalysisDashboard.tsx"
+        ],
+        "createdAt": "2026-12-02T16:29:35.443Z",
+        "reason": "Claude: purple-* tokens are remapped to caramel (#AE6236) in globals.css @theme; no violet renders"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "src/components/ApplicationHistoryView.tsx"
+        ],
+        "createdAt": "2026-12-02T16:29:35.456Z",
+        "reason": "Claude: purple-* tokens are remapped to caramel (#AE6236) in globals.css @theme; no violet renders"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "src/components/tabs/ResumeAnalyzerTab.tsx"
+        ],
+        "createdAt": "2026-12-02T16:32:28.848Z",
+        "reason": "Claude: text-purple-700 renders caramel #7A4226 on cream (purple-* remapped in globals.css @theme); no violet"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "src/components/tabs/JobAgentTab.tsx"
+        ],
+        "createdAt": "2026-12-02T16:32:28.858Z",
+        "reason": "Claude: text-purple-700 renders caramel #7A4226 on cream (purple-* remapped in globals.css @theme); no violet"
+      }
+    ]
+  }
+}

@@ -2,10 +2,20 @@
 
 import React, { useState } from 'react';
 import { ApplyAiLogo } from '@/components/ApplyAiLogo';
-import { ThemeToggle } from '@/components/ThemeToggle';
 
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Download, Eye, FileText, Mail, PenTool, ShieldCheck, Sparkles, TriangleAlert } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  Eye,
+  FileText,
+  Mail,
+  TriangleAlert,
+} from 'lucide-react';
 import { motion } from 'framer-motion';
 import { JobAgentResponse, ParsedResume } from '@/types';
 import { exportResumePdf, downloadBlob } from '@/lib/api';
@@ -132,25 +142,24 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
       <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans">
         <header className="bg-surface border-b border-line-soft h-16 flex items-center justify-between px-6">
           <div className="flex items-center space-x-2">
-            <div className="w-7 h-7 rounded-lg bg-purple-600 flex items-center justify-center shadow-md">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
-            <span className="font-bold text-ink text-base">ApplyAI</span>
+            <div className="w-7 h-7 rounded-lg bg-purple-600 flex items-center justify-center shadow-brutal-sm">
+              </div>
+            <span className="font-semibold text-ink text-base">ApplyAI</span>
           </div>
         </header>
         <main className="max-w-3xl mx-auto px-4 py-16 text-center space-y-6">
-          <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center mx-auto text-purple-600 shadow-sm">
+          <div className="w-16 h-16 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center mx-auto text-purple-600 shadow-brutal-xs">
             <FileText className="w-8 h-8" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-ink">No Resume Analysis Session Active</h2>
+            <h2 className="text-2xl font-medium text-ink">No Resume Analysis Session Active</h2>
             <p className="text-muted text-sm max-w-md mx-auto">
               Upload your PDF resume and target job posting URL to extract your actual background and generate a tailored resume tailored to your target position.
             </p>
           </div>
           <Link
             href="/analyze"
-            className="inline-flex items-center space-x-2 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer"
+            className="inline-flex items-center space-x-2 bg-ink hover:bg-emerald-700 text-canvas font-semibold text-xs px-6 py-3 rounded-xl shadow-brutal-sm transition-all cursor-pointer"
           >
             <span>Analyze Job & Tailor Resume</span>
             <ArrowRight className="w-4 h-4" />
@@ -233,11 +242,6 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
           </div>
 
           <div className="flex items-center space-x-3">
-            <ThemeToggle />
-            <span className="hidden sm:inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Grounded Tailoring</span>
-            </span>
           </div>
         </div>
       </header>
@@ -245,10 +249,8 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
       <main className="relative z-10 mx-auto max-w-7xl px-5 pt-8 lg:px-8 space-y-6">
         <section className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line-soft pb-5">
           <div>
-            <div className="inline-flex items-center space-x-1.5 text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-md border border-purple-200/80 uppercase tracking-wider mb-1">
-              <span>Step 4 of 5 • Jake&apos;s Resume Template</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+            <p className="text-[13px] text-muted mb-2">Step 4 of 5 · Tailored resume</p>
+            <h1 className="text-2xl sm:text-3xl font-medium text-ink tracking-tight">
               Tailored Resume
             </h1>
             <p className="text-xs sm:text-sm text-muted font-normal mt-0.5">
@@ -260,13 +262,13 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
             <div className="flex rounded-xl border border-line-soft bg-surface-2 p-1 text-xs font-semibold">
               <button
                 onClick={() => setMode('tailored')}
-                className={`rounded-lg px-3 py-1.5 transition-all ${mode === 'tailored' ? 'bg-surface text-purple-700 shadow-xs font-bold' : 'text-ink hover:text-ink'}`}
+                className={`rounded-lg px-3 py-1.5 transition-all ${mode === 'tailored' ? 'bg-surface text-purple-700 shadow-xs font-semibold' : 'text-ink hover:text-ink'}`}
               >
                 Tailored
               </button>
               <button
                 onClick={() => setMode('original')}
-                className={`rounded-lg px-3 py-1.5 transition-all ${mode === 'original' ? 'bg-surface text-ink shadow-xs font-bold' : 'text-ink hover:text-ink'}`}
+                className={`rounded-lg px-3 py-1.5 transition-all ${mode === 'original' ? 'bg-surface text-ink shadow-xs font-semibold' : 'text-ink hover:text-ink'}`}
               >
                 Original
               </button>
@@ -274,7 +276,7 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
 
             <button
               onClick={copyResume}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-line-soft bg-surface px-3.5 py-2 text-xs font-bold text-ink hover:bg-canvas shadow-xs cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line-soft bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-canvas shadow-xs cursor-pointer transition-colors"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-muted" />}
               {copied ? 'Copied!' : 'Copy'}
@@ -283,7 +285,7 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
             <button
               onClick={handleDownloadPdf}
               disabled={isExporting}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-700 shadow-md shadow-purple-600/20 cursor-pointer disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-xs font-semibold text-white hover:bg-purple-700 shadow-brutal-sm cursor-pointer disabled:opacity-50 transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               {isExporting ? 'Generating PDF...' : 'Download PDF'}
@@ -295,15 +297,15 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
             <div className="flex items-center justify-between px-1 text-xs font-semibold text-muted">
               <span>Jake&apos;s Resume document preview</span>
-              <span className="rounded-full border border-line-soft bg-surface px-3 py-0.5 text-[11px] font-bold text-ink shadow-xs">
+              <span className="rounded-full border border-line-soft bg-surface px-3 py-0.5 text-[11px] font-semibold text-ink shadow-xs">
                 ATS-Friendly
               </span>
             </div>
 
-            <div className="rounded-2xl border border-line-soft bg-surface p-8 sm:p-12 shadow-lg shadow-slate-200/50">
+            <div className="rounded-2xl border border-line-soft bg-surface p-8 sm:p-12 shadow-brutal-md shadow-brutal-sm">
               <article id="jake-resume" className="jake-resume mx-auto max-w-3xl text-[11px] leading-[1.35] text-black font-sans">
                 <header className="border-b-2 border-black pb-2 text-center">
-                  <h2 className="text-[24px] font-bold leading-none tracking-tight">{resume.contact_info?.name || 'Candidate Name'}</h2>
+                  <h2 className="text-[24px] font-medium leading-none tracking-tight">{resume.contact_info?.name || 'Candidate Name'}</h2>
                   <p className="mt-1.5 text-[9.5px] text-ink">
                     {[
                       resume.contact_info?.phone,
@@ -331,7 +333,7 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
                       <div className="space-y-0.5 text-ink text-[10.5px]">
                         {categorized.map((item, idx) => (
                           <p key={idx} className="leading-snug">
-                            <strong className="font-bold text-ink">{item.category}:</strong> {item.skills.join(', ')}
+                            <strong className="font-semibold text-ink">{item.category}:</strong> {item.skills.join(', ')}
                           </p>
                         ))}
                       </div>
@@ -345,7 +347,7 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
                     <div className="space-y-2.5">
                       {resume.work_experience.map((item, index) => (
                         <div key={index}>
-                          <div className="flex justify-between gap-3 font-bold text-ink text-[11px]">
+                          <div className="flex justify-between gap-3 font-semibold text-ink text-[11px]">
                             <span>{item.company}</span>
                             <span className="whitespace-nowrap font-semibold">{[item.start_date, item.end_date].filter(Boolean).join(' – ')}</span>
                           </div>
@@ -370,7 +372,7 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
                     <div className="space-y-2">
                       {resume.projects.map((item, index) => (
                         <div key={index}>
-                          <p className="font-bold text-ink text-[11px]">
+                          <p className="font-semibold text-ink text-[11px]">
                             {item.title}
                             {item.technologies?.length ? <span className="font-normal italic text-ink text-[10px]"> | {item.technologies.join(', ')}</span> : null}
                           </p>
@@ -417,10 +419,10 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
               </div>
             </InfoCard>
 
-            <InfoCard icon={<Eye className="h-4 w-4" />} title="Highlighted evidence" color="text-sky-600">
+            <InfoCard icon={<Eye className="h-4 w-4" />} title="Highlighted evidence" color="text-blue-600">
               <div className="flex flex-wrap gap-1.5">
                 {keywords.map((item: string) => (
-                  <span key={item} className="rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800">
+                  <span key={item} className="rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-800">
                     {item}
                   </span>
                 ))}
@@ -442,15 +444,15 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
           </aside>
         </div>
 
-        <section className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border-[2.5px] border-line bg-ink p-6 text-canvas shadow-brutal-md">
+        <section className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border-[2.5px] border-line bg-surface-2 p-6 text-ink shadow-brutal-md">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.14em] text-purple-400">Application package</p>
-            <h2 className="mt-1 text-xl font-bold font-heading">Your Jake-formatted resume is ready.</h2>
-            <p className="mt-0.5 text-xs text-canvas/70">Complete the application with a targeted cover letter.</p>
+            <p className="text-xs font-semibold text-muted">Application package</p>
+            <h2 className="mt-1 text-xl font-medium font-heading">Your Jake-formatted resume is ready.</h2>
+            <p className="mt-0.5 text-xs text-muted">Complete the application with a targeted cover letter.</p>
           </div>
           <button
             onClick={onGoToCoverLetter}
-            className="inline-flex items-center gap-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white px-4 py-2.5 text-xs font-bold shadow-md shadow-purple-600/30 transition cursor-pointer shrink-0"
+            className="inline-flex items-center gap-2 rounded-xl bg-ink hover:bg-emerald-700 text-canvas px-4 py-2.5 text-xs font-semibold shadow-brutal-sm transition cursor-pointer shrink-0"
           >
             <Mail className="h-4 w-4" />
             Generate cover letter
@@ -465,7 +467,7 @@ export const TailoredResumeView: React.FC<Props> = ({ data, onGoToCoverLetter, o
 function JakeSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-4">
-      <h3 className="mb-1 border-b border-black pb-0.5 text-[12px] font-bold uppercase tracking-wide text-black">{title}</h3>
+      <h3 className="mb-1 border-b border-black pb-0.5 text-[12px] font-medium text-black">{title}</h3>
       {children}
     </section>
   );
@@ -473,8 +475,8 @@ function JakeSection({ title, children }: { title: string; children: React.React
 
 function InfoCard({ icon, title, color, children }: { icon: React.ReactNode; title: string; color: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-line-soft bg-surface p-5 text-xs leading-5 text-ink shadow-sm space-y-2">
-      <div className="flex items-center gap-2 font-bold text-ink border-b border-line-soft pb-2">
+    <div className="rounded-2xl border border-line-soft bg-surface p-5 text-xs leading-5 text-ink shadow-brutal-xs space-y-2">
+      <div className="flex items-center gap-2 font-semibold text-ink border-b border-line-soft pb-2">
         <span className={color}>{icon}</span>
         {title}
       </div>

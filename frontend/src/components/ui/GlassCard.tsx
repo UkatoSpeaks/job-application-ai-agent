@@ -17,10 +17,10 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   glowColor = 'none',
 }) => {
   const glowClasses = {
-    emerald: 'border-emerald-500/40 shadow-emerald-500/10 shadow-lg',
-    purple: 'border-purple-500/40 shadow-purple-500/10 shadow-lg',
-    blue: 'border-blue-500/40 shadow-blue-500/10 shadow-lg',
-    amber: 'border-amber-500/40 shadow-amber-500/10 shadow-lg',
+    emerald: 'border-emerald-500/40 shadow-brutal-md',
+    purple: 'border-purple-500/40 shadow-brutal-md',
+    blue: 'border-blue-500/40 shadow-brutal-md',
+    amber: 'border-amber-500/40 shadow-brutal-md',
     none: '',
   }[glowColor];
 
