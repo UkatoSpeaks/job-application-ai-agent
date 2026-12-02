@@ -1,4 +1,3 @@
-import os
 import traceback
 from typing import Optional
 from urllib.parse import urlparse
@@ -22,9 +21,7 @@ from app.services.job_agent.pipeline import (
     JobApplicationPipeline,
 )
 
-from app.services.resume.extractor import (
-    ResumeExtractor,
-)
+from app.utils.file_utils import read_pdf_text
 
 
 router = APIRouter(
@@ -186,85 +183,10 @@ async def analyze_job(
             detail="Invalid job URL.",
         )
 
-    # =========================================
-    # Validate Resume
-    # =========================================
-
-    if not resume.filename:
-
-        raise HTTPException(
-            status_code=400,
-            detail="Resume file is required.",
-        )
-
-    if not resume.filename.lower().endswith(
-        ".pdf"
-    ):
-
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                "Only PDF resumes are supported."
-            ),
-        )
-
-    # =========================================
-    # Save Resume
-    # =========================================
-
-    upload_dir = "uploads"
-
-    os.makedirs(
-        upload_dir,
-        exist_ok=True,
-    )
-
-    resume_path = os.path.join(
-        upload_dir,
-        resume.filename,
-    )
+    # Validate + extract resume (temp file, deleted after)
+    resume_text = read_pdf_text(resume)
 
     try:
-
-        contents = await resume.read()
-
-        if not contents:
-
-            raise HTTPException(
-                status_code=400,
-                detail="Uploaded resume is empty.",
-            )
-
-        with open(
-            resume_path,
-            "wb",
-        ) as file:
-
-            file.write(contents)
-
-        print(
-            f"Resume saved: {resume_path}"
-        )
-
-        # =========================================
-        # Extract Resume Text
-        # =========================================
-
-        resume_text = (
-            ResumeExtractor.extract_text(
-                resume_path
-            )
-        )
-
-        if not resume_text.strip():
-
-            raise HTTPException(
-                status_code=400,
-                detail=(
-                    "Could not extract text "
-                    "from resume."
-                ),
-            )
 
         print(
             f"Resume characters: "

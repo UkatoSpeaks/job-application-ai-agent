@@ -291,6 +291,10 @@ JOB DESCRIPTION:
 
 {job_description}
 
+VALIDATION FEEDBACK FROM PREVIOUS ATTEMPT (fix every item; do not repeat these mistakes):
+
+{validation_feedback}
+
 Analyze the candidate's resume against the job description.
 
 Provide realistic ATS improvement suggestions.

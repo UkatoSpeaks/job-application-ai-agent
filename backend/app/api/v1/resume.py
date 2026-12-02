@@ -1,5 +1,3 @@
-from pathlib import Path
-import shutil
 import traceback
 
 from fastapi import (
@@ -11,7 +9,6 @@ from fastapi import (
 
 from app.schemas.resume import ResumeResponse
 
-from app.services.resume.extractor import ResumeExtractor
 from app.services.resume.parser import ResumeParser
 from app.services.resume.validator import ResumeValidator
 from app.services.resume.scorer import ResumeScorer
@@ -34,7 +31,7 @@ from app.services.cover_letter.generator import (
 
 
 
-from app.utils.file_utils import validate_pdf
+from app.utils.file_utils import read_pdf_text
 
 
 router = APIRouter(
@@ -42,8 +39,6 @@ router = APIRouter(
     tags=["Resume"],
 )
 
-UPLOAD_DIR = Path("uploads")
-UPLOAD_DIR.mkdir(exist_ok=True)
 
 
 # ==========================================================
@@ -54,20 +49,12 @@ UPLOAD_DIR.mkdir(exist_ok=True)
     "/upload",
     response_model=ResumeResponse,
 )
-async def upload_resume(
+def upload_resume(
     file: UploadFile = File(...),
 ):
 
-    validate_pdf(file)
 
-    file_path = UPLOAD_DIR / file.filename
-
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-
-    extracted_text = ResumeExtractor.extract_text(
-        str(file_path)
-    )
+    extracted_text = read_pdf_text(file)
 
     parsed_resume = ResumeParser.parse(
         extracted_text
@@ -103,7 +90,7 @@ async def upload_resume(
 # ==========================================================
 
 @router.post("/match")
-async def match_resume(
+def match_resume(
     file: UploadFile = File(...),
     job_description: str = Form(...),
 ):
@@ -112,12 +99,6 @@ async def match_resume(
     print("MATCH ENDPOINT CALLED")
     print("========================================")
 
-    validate_pdf(file)
-
-    file_path = UPLOAD_DIR / file.filename
-
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
 
     # ---------------------------------
     # Resume
@@ -125,9 +106,7 @@ async def match_resume(
 
     print("\nExtracting Resume...")
 
-    extracted_text = ResumeExtractor.extract_text(
-        str(file_path)
-    )
+    extracted_text = read_pdf_text(file)
 
     print("Parsing Resume...")
 
@@ -188,21 +167,13 @@ async def match_resume(
     "/tailor",
     response_model=ResumeTailorResponse,
 )
-async def tailor_resume(
+def tailor_resume(
     file: UploadFile = File(...),
     job_description: str = Form(...),
 ):
 
-    validate_pdf(file)
 
-    file_path = UPLOAD_DIR / file.filename
-
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-
-    extracted_text = ResumeExtractor.extract_text(
-        str(file_path)
-    )
+    extracted_text = read_pdf_text(file)
 
     parsed_resume = ResumeParser.parse(
         extracted_text
@@ -219,7 +190,7 @@ async def tailor_resume(
 # ==========================================================
 
 @router.post("/cover-letter")
-async def generate_cover_letter(
+def generate_cover_letter(
     file: UploadFile = File(...),
     job_description: str = Form(...),
     tone: str = Form("professional"),
@@ -231,12 +202,6 @@ async def generate_cover_letter(
 
     print(f"Tone: {tone}")
 
-    validate_pdf(file)
-
-    file_path = UPLOAD_DIR / file.filename
-
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
 
     # ---------------------------------
     # Parse Resume
@@ -244,9 +209,7 @@ async def generate_cover_letter(
 
     print("\nExtracting Resume...")
 
-    extracted_text = ResumeExtractor.extract_text(
-        str(file_path)
-    )
+    extracted_text = read_pdf_text(file)
 
     print("Parsing Resume...")
 

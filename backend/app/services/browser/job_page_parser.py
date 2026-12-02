@@ -33,6 +33,19 @@ class JobPageParser:
             job_page.job_description
         )
 
+        if not (
+            job.title
+            or job.summary
+            or job.responsibilities
+            or job.required_skills
+        ):
+            raise ValueError(
+                "No job description found on this page. "
+                "The posting may be expired, require login, "
+                "or load its content in a way we can't read. "
+                "Try a direct link to a live job posting."
+            )
+
         print("\n========== STRUCTURED JOB ==========")
 
         print(

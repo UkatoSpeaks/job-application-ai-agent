@@ -2,24 +2,24 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    APP_NAME: str
-    APP_VERSION: str
+    APP_NAME: str = "Job Application AI Agent"
+    APP_VERSION: str = "0.1.0"
 
-    DEBUG: bool
+    DEBUG: bool = False
 
-    HOST: str
-    PORT: int
+    HOST: str = "0.0.0.0"
+    PORT: int = 8000
 
-    DATABASE_URL: str
+    DATABASE_URL: str = "sqlite:///./app.db"
 
     JWT_SECRET_KEY: str
-    JWT_ALGORITHM: str
-    ACCESS_TOKEN_EXPIRE_MINUTES: int
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
 
     GROQ_API_KEY: str = ""
     MODEL_NAME: str = "openai/gpt-oss-20b"
 
-    LOG_LEVEL: str
+    LOG_LEVEL: str = "INFO"
 
     CORS_ORIGINS: str = "https://job-application-ai-agent-nine.vercel.app,http://localhost:3000,http://127.0.0.1:3000"
 
