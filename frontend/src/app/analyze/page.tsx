@@ -2,12 +2,10 @@
 
 import React, { useState, useRef } from 'react';
 import { ApplyAiLogo } from '@/components/ApplyAiLogo';
-import { ThemeToggle } from '@/components/ThemeToggle';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  Sparkles,
   ArrowRight,
   Upload,
   FileText,
@@ -15,20 +13,13 @@ import {
   Check,
   AlertCircle,
   CheckCircle2,
-  Clock,
-  PlusCircle,
   ArrowLeft,
   Search,
   Target,
   FileCode,
-  Zap,
-  RefreshCw,
   BarChart3,
-  Terminal,
   Globe,
   Briefcase,
-  ShieldCheck,
-  ChevronRight,
   Sparkle,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -59,28 +50,28 @@ const SAMPLE_JOBS = [
     title: 'Senior Frontend Engineer',
     url: 'https://example.com/careers/senior-frontend-engineer',
     badge: 'Sample',
-    icon: '🚀',
+    icon: '',
   },
   {
     company: 'Horizon Payments',
     title: 'Staff Full Stack Engineer',
     url: 'https://example.com/careers/staff-full-stack-engineer',
     badge: 'Sample',
-    icon: '💳',
+    icon: '',
   },
   {
     company: 'Northwind AI',
     title: 'AI Applications Engineer',
     url: 'https://example.com/careers/ai-applications-engineer',
     badge: 'Sample',
-    icon: '🤖',
+    icon: '',
   },
   {
     company: 'Anchor Logistics',
     title: 'Senior Software Engineer',
     url: 'https://example.com/careers/senior-software-engineer',
     badge: 'Sample',
-    icon: '📦',
+    icon: '',
   },
 ];
 
@@ -182,15 +173,15 @@ export default function AnalyzeJobPage() {
     setAnalysisError(null);
     setAnalysisProgress(5);
     setCurrentStepIndex(0);
-    setLogs(['[0.1s] 🚀 Analysis pipeline initiated...']);
+    setLogs(['[0.1s] Analysis pipeline initiated...']);
 
     const logMessages = [
-      '[0.4s] 📄 PDF parser active. Detected candidate profile.',
-      '[1.2s] 🌐 Fetching target job description from URL...',
-      '[2.1s] 🎯 Extracting key requirements & preferred qualifications...',
-      '[3.0s] 📊 Calculating ATS keyword density and skill gap overlap...',
+      '[0.4s] PDF parser active. Detected candidate profile.',
+      '[1.2s] Fetching target job description from URL...',
+      '[2.1s] Extracting key requirements & preferred qualifications...',
+      '[3.0s] Calculating ATS keyword density and skill gap overlap...',
       '[3.9s] ✍️ Adapting bullet points and crafting tailored summary...',
-      '[4.6s] 💌 Drafting role-specific cover letter...',
+      '[4.6s] Drafting role-specific cover letter...',
       '[5.2s] ✅ Finalizing analysis results package.',
     ];
 
@@ -283,11 +274,6 @@ export default function AnalyzeJobPage() {
           </div>
 
           <div className="flex items-center space-x-3">
-            <ThemeToggle />
-            <span className="hidden sm:inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>AI Validation Passed</span>
-            </span>
           </div>
         </div>
       </header>
@@ -308,10 +294,7 @@ export default function AnalyzeJobPage() {
               {/* Header Title */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line-soft pb-5">
                 <div>
-                  <div className="inline-flex items-center space-x-1.5 text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-md border border-purple-200/80 uppercase tracking-wider mb-1">
-                    <span>Step 1 of 5 • Job Intelligence</span>
-                  </div>
-                  <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+                  <h1 className="text-2xl sm:text-3xl font-medium text-ink tracking-tight">
                     Analyze Job Posting
                   </h1>
                   <p className="text-xs sm:text-sm text-muted font-normal mt-0.5">
@@ -323,9 +306,9 @@ export default function AnalyzeJobPage() {
               {/* Form Inputs Container */}
               <div className="space-y-6">
                 {/* Job URL Section */}
-                <div className="bg-surface border border-line-soft rounded-2xl p-6 shadow-sm space-y-4">
+                <div className="bg-surface border border-line-soft rounded-2xl p-6 shadow-brutal-xs space-y-4">
                   <div className="flex items-center justify-between border-b border-line-soft pb-3">
-                    <label className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-2">
+                    <label className="text-xs font-semibold text-ink flex items-center gap-2">
                       <Globe className="w-4 h-4 text-purple-600" />
                       <span>1. Target Job Posting URL</span>
                     </label>
@@ -374,7 +357,7 @@ export default function AnalyzeJobPage() {
 
                   {/* Quick-Fill Preset Pills */}
                   <div className="pt-2">
-                    <p className="text-[11px] font-semibold text-muted-2 uppercase tracking-wider mb-2">
+                    <p className="text-[11px] font-semibold text-muted-2 mb-2">
                       Or test with a sample job link:
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -385,11 +368,11 @@ export default function AnalyzeJobPage() {
                           onClick={() => handleSelectSampleJob(sample)}
                           className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center space-x-1.5 cursor-pointer ${
                             jobUrl === sample.url
-                              ? 'bg-purple-50 border-purple-300 text-purple-700 font-bold shadow-xs'
+                              ? 'bg-purple-50 border-purple-300 text-purple-700 font-semibold shadow-xs'
                               : 'bg-canvas hover:bg-surface-2 border-line-soft text-ink'
                           }`}
                         >
-                          <span>{sample.icon}</span>
+                          
                           <span>{sample.company} — {sample.title}</span>
                         </button>
                       ))}
@@ -398,9 +381,9 @@ export default function AnalyzeJobPage() {
                 </div>
 
                 {/* Resume Upload Section */}
-                <div className="bg-surface border border-line-soft rounded-2xl p-6 shadow-sm space-y-4">
+                <div className="bg-surface border border-line-soft rounded-2xl p-6 shadow-brutal-xs space-y-4">
                   <div className="flex items-center justify-between border-b border-line-soft pb-3">
-                    <label className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-2">
+                    <label className="text-xs font-semibold text-ink flex items-center gap-2">
                       <Briefcase className="w-4 h-4 text-purple-600" />
                       <span>2. Master PDF Resume</span>
                     </label>
@@ -420,7 +403,7 @@ export default function AnalyzeJobPage() {
                       onDragLeave={handleDragLeave}
                       onDrop={handleDrop}
                       onClick={() => fileInputRef.current?.click()}
-                      className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all duration-300 ${
+                      className={`border border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all duration-300 ${
                         isDragging
                           ? 'border-purple-500 bg-purple-50 scale-[1.01]'
                           : 'border-line-soft hover:border-purple-400 bg-canvas/50 hover:bg-canvas'
@@ -440,7 +423,7 @@ export default function AnalyzeJobPage() {
                         </div>
 
                         <div className="space-y-1">
-                          <p className="text-xs font-bold text-ink">
+                          <p className="text-xs font-semibold text-ink">
                             Drop your PDF resume here <span className="text-muted font-normal">or click to browse</span>
                           </p>
                           <p className="text-[11px] text-muted-2 font-normal">
@@ -457,7 +440,7 @@ export default function AnalyzeJobPage() {
                           <FileText className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-ink truncate">
+                          <p className="text-xs font-semibold text-ink truncate">
                             {selectedFile.name}
                           </p>
                           <p className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1 mt-0.5">
@@ -491,7 +474,7 @@ export default function AnalyzeJobPage() {
                   <div className="bg-red-50 border border-red-200 rounded-2xl p-4 flex items-start gap-3">
                     <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-xs font-bold text-red-700">Analysis failed</p>
+                      <p className="text-xs font-semibold text-red-700">Analysis failed</p>
                       <p className="text-xs text-red-600 mt-0.5">{analysisError}</p>
                     </div>
                   </div>
@@ -503,13 +486,12 @@ export default function AnalyzeJobPage() {
                     type="button"
                     disabled={!canAnalyze}
                     onClick={handleStartAnalysis}
-                    className={`w-full py-3.5 px-6 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center space-x-2 transition-all duration-300 shadow-md ${
+                    className={`w-full py-3.5 px-6 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center space-x-2 transition-all duration-300 shadow-brutal-sm ${
                       canAnalyze
-                        ? 'bg-purple-600 hover:bg-purple-700 text-white shadow-purple-600/20 hover:-translate-y-0.5 cursor-pointer'
+                        ? 'bg-ink hover:bg-emerald-700 text-canvas hover:-translate-y-0.5 cursor-pointer'
                         : 'bg-line-soft text-muted-2 border border-line-soft cursor-not-allowed'
                     }`}
                   >
-                    <Sparkles className="w-4 h-4" />
                     <span>Start AI Job Analysis</span>
                     <ArrowRight className="w-4 h-4 ml-1" />
                   </button>
@@ -518,13 +500,13 @@ export default function AnalyzeJobPage() {
 
               {/* Features Grid */}
               <div className="pt-4 border-t border-line-soft space-y-3">
-                <p className="text-xs font-bold text-muted-2 uppercase tracking-wider">
+                <p className="text-xs font-semibold text-muted-2">
                   Included in this Analysis
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="p-4 rounded-xl bg-surface border border-line-soft space-y-1.5 shadow-xs">
-                    <div className="flex items-center space-x-1.5 text-purple-700 font-bold text-xs">
+                    <div className="flex items-center space-x-1.5 text-purple-700 font-semibold text-xs">
                       <Target className="w-4 h-4" />
                       <span>ATS Match Score</span>
                     </div>
@@ -534,7 +516,7 @@ export default function AnalyzeJobPage() {
                   </div>
 
                   <div className="p-4 rounded-xl bg-surface border border-line-soft space-y-1.5 shadow-xs">
-                    <div className="flex items-center space-x-1.5 text-purple-700 font-bold text-xs">
+                    <div className="flex items-center space-x-1.5 text-purple-700 font-semibold text-xs">
                       <Search className="w-4 h-4" />
                       <span>Keyword Gap Finder</span>
                     </div>
@@ -544,7 +526,7 @@ export default function AnalyzeJobPage() {
                   </div>
 
                   <div className="p-4 rounded-xl bg-surface border border-line-soft space-y-1.5 shadow-xs">
-                    <div className="flex items-center space-x-1.5 text-purple-700 font-bold text-xs">
+                    <div className="flex items-center space-x-1.5 text-purple-700 font-semibold text-xs">
                       <FileCode className="w-4 h-4" />
                       <span>Tailored Package</span>
                     </div>
@@ -567,13 +549,12 @@ export default function AnalyzeJobPage() {
             >
               <div className="text-center space-y-3">
                 <div className="relative inline-flex items-center justify-center">
-                  <div className="w-20 h-20 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center shadow-md shadow-purple-600/10">
-                    <Sparkles className="w-10 h-10 text-purple-600 animate-pulse" />
-                  </div>
+                  <div className="w-20 h-20 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center shadow-brutal-sm">
+                    </div>
                 </div>
 
                 <div className="space-y-1">
-                  <h2 className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
+                  <h2 className="text-xl sm:text-2xl font-medium text-ink tracking-tight">
                     {analysisProgress < 100 ? 'Analyzing Application Profile...' : 'Analysis Complete!'}
                   </h2>
                   <p className="text-xs text-muted">
@@ -582,9 +563,9 @@ export default function AnalyzeJobPage() {
                 </div>
               </div>
 
-              <div className="bg-surface border border-line-soft rounded-2xl p-6 space-y-5 shadow-lg">
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-ink uppercase tracking-wider flex items-center gap-2">
+              <div className="bg-surface border border-line-soft rounded-2xl p-6 space-y-5 shadow-brutal-md">
+                <div className="flex items-center justify-between text-xs font-semibold">
+                  <span className="text-ink flex items-center gap-2">
                     <BarChart3 className="w-4 h-4 text-purple-600" />
                     <span>Pipeline Progress</span>
                   </span>
@@ -634,7 +615,7 @@ export default function AnalyzeJobPage() {
                         </div>
 
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-bold tracking-wide flex items-center justify-between">
+                          <p className="text-xs font-semibold flex items-center justify-between">
                             <span>{step.title}</span>
                             {isCurrent && (
                               <span className="text-[10px] text-purple-700 font-semibold animate-pulse bg-purple-100 px-2 py-0.5 rounded border border-purple-200">

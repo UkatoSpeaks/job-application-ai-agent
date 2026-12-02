@@ -5,23 +5,17 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ApplyAiLogo } from '@/components/ApplyAiLogo';
-import { ThemeToggle } from '@/components/ThemeToggle';
 
 import {
-  Sparkles,
+  Inbox,
   Search,
   PlusCircle,
-  Clock,
   ArrowRight,
   Building2,
   MapPin,
   Calendar,
   Filter,
-  CheckCircle2,
-  AlertTriangle,
   ArrowLeft,
-  ChevronRight,
-  ShieldCheck,
   Loader2,
 } from 'lucide-react';
 
@@ -103,10 +97,9 @@ export const ApplicationHistoryView: React.FC = () => {
           </div>
 
           <div className="flex items-center space-x-3">
-            <ThemeToggle />
             <Link
               href="/analyze"
-              className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center space-x-1.5 shadow-md shadow-purple-600/20 cursor-pointer"
+              className="bg-ink hover:bg-emerald-700 text-canvas text-xs font-semibold px-3.5 py-2 rounded-xl transition-all flex items-center space-x-1.5 shadow-brutal-sm cursor-pointer"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span>New Analysis</span>
@@ -120,11 +113,8 @@ export const ApplicationHistoryView: React.FC = () => {
         {/* Header Title */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line-soft pb-5">
           <div>
-            <div className="inline-flex items-center space-x-1.5 text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-md border border-purple-200/80 uppercase tracking-wider mb-1">
-              <Clock className="w-3.5 h-3.5 text-purple-600" />
-              <span>Workspace Application History</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+            
+            <h1 className="text-2xl sm:text-3xl font-medium text-ink tracking-tight">
               Application History
             </h1>
             <p className="text-xs sm:text-sm text-muted font-normal mt-0.5">
@@ -134,7 +124,7 @@ export const ApplicationHistoryView: React.FC = () => {
         </div>
 
         {/* Search and Filters Bar */}
-        <div className="bg-surface border border-line-soft rounded-2xl p-5 shadow-sm space-y-4">
+        <div className="bg-surface border border-line-soft rounded-2xl p-5 shadow-brutal-xs space-y-4">
           <div className="relative">
             <Search className="w-4 h-4 text-muted-2 absolute left-3.5 top-3" />
             <input
@@ -156,7 +146,7 @@ export const ApplicationHistoryView: React.FC = () => {
               onClick={() => setFilterCategory('all')}
               className={`px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
                 filterCategory === 'all'
-                  ? 'bg-purple-50 text-purple-700 border-purple-300 font-bold shadow-xs'
+                  ? 'bg-purple-50 text-purple-700 border-purple-300 font-semibold shadow-xs'
                   : 'bg-canvas text-ink border-line-soft hover:bg-surface-2'
               }`}
             >
@@ -167,7 +157,7 @@ export const ApplicationHistoryView: React.FC = () => {
               onClick={() => setFilterCategory('strong')}
               className={`px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
                 filterCategory === 'strong'
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300 font-bold shadow-xs'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300 font-semibold shadow-xs'
                   : 'bg-canvas text-ink border-line-soft hover:bg-surface-2'
               }`}
             >
@@ -178,7 +168,7 @@ export const ApplicationHistoryView: React.FC = () => {
               onClick={() => setFilterCategory('moderate')}
               className={`px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
                 filterCategory === 'moderate'
-                  ? 'bg-amber-50 text-amber-700 border-amber-300 font-bold shadow-xs'
+                  ? 'bg-amber-50 text-amber-700 border-amber-300 font-semibold shadow-xs'
                   : 'bg-canvas text-ink border-line-soft hover:bg-surface-2'
               }`}
             >
@@ -189,7 +179,7 @@ export const ApplicationHistoryView: React.FC = () => {
               onClick={() => setFilterCategory('low')}
               className={`px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
                 filterCategory === 'low'
-                  ? 'bg-rose-50 text-rose-700 border-rose-300 font-bold shadow-xs'
+                  ? 'bg-rose-50 text-rose-700 border-rose-300 font-semibold shadow-xs'
                   : 'bg-canvas text-ink border-line-soft hover:bg-surface-2'
               }`}
             >
@@ -200,7 +190,7 @@ export const ApplicationHistoryView: React.FC = () => {
 
         {/* Applications List */}
         {isLoadingHistory ? (
-          <div className="p-12 rounded-2xl bg-surface border border-line-soft text-center space-y-3 shadow-sm">
+          <div className="p-12 rounded-2xl bg-surface border border-line-soft text-center space-y-3 shadow-brutal-xs">
             <Loader2 className="w-6 h-6 text-purple-600 animate-spin mx-auto" />
             <p className="text-xs text-muted font-medium">Loading your application history...</p>
           </div>
@@ -221,11 +211,11 @@ export const ApplicationHistoryView: React.FC = () => {
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: idx * 0.05 }}
-                  className="p-5 rounded-2xl bg-surface border border-line-soft hover:border-purple-300 transition-all shadow-sm hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                  className="p-5 rounded-2xl bg-surface border border-line-soft hover:border-purple-300 transition-all shadow-brutal-xs hover:shadow-brutal-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
                 >
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex items-center space-x-2">
-                      <h3 className="text-base font-bold text-ink group-hover:text-purple-700 transition-colors truncate">
+                      <h3 className="text-base font-medium text-ink group-hover:text-purple-700 transition-colors truncate">
                         {item.jobTitle}
                       </h3>
                       <span className="text-[10px] px-2 py-0.5 rounded-md bg-surface-2 text-muted font-semibold border border-line-soft">
@@ -253,17 +243,17 @@ export const ApplicationHistoryView: React.FC = () => {
 
                   <div className="flex items-center space-x-5 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-line-soft">
                     <div className="text-right">
-                      <span className="text-[10px] uppercase font-bold text-muted-2 block">
+                      <span className="text-[10px] font-semibold text-muted-2 block">
                         Match Score
                       </span>
-                      <span className={`text-base font-extrabold px-2.5 py-0.5 rounded-md border inline-block mt-0.5 ${badgeColor}`}>
+                      <span className={`text-base font-semibold px-2.5 py-0.5 rounded-md border inline-block mt-0.5 ${badgeColor}`}>
                         {item.matchScore}%
                       </span>
                     </div>
 
                     <button
                       onClick={() => handleSelectAnalysis(item)}
-                      className="px-4 py-2 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-700 text-xs font-bold transition-all flex items-center space-x-1 border border-purple-200 shadow-xs cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-700 text-xs font-semibold transition-all flex items-center space-x-1 border border-purple-200 shadow-xs cursor-pointer"
                     >
                       <span>View Analysis</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -279,14 +269,14 @@ export const ApplicationHistoryView: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="p-12 rounded-2xl bg-surface border border-line-soft text-center space-y-5 shadow-sm"
+            className="p-12 rounded-2xl bg-surface border border-line-soft text-center space-y-5 shadow-brutal-xs"
           >
-            <div className="w-14 h-14 rounded-full bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-600 mx-auto">
-              <Sparkles className="w-7 h-7" />
+            <div className="w-14 h-14 rounded-full bg-surface-2 border border-line flex items-center justify-center text-muted mx-auto">
+              <Inbox className="w-6 h-6" />
             </div>
 
             <div className="space-y-1 max-w-sm mx-auto">
-              <h3 className="text-lg font-bold text-ink">No applications found</h3>
+              <h3 className="text-lg font-medium text-ink">No applications found</h3>
               <p className="text-xs text-muted font-normal leading-relaxed">
                 {searchQuery || filterCategory !== 'all'
                   ? 'No items matched your search query or selected filter.'
@@ -297,7 +287,7 @@ export const ApplicationHistoryView: React.FC = () => {
             <div className="pt-2">
               <Link
                 href="/analyze"
-                className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md shadow-purple-600/20 transition-all"
+                className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-ink hover:bg-emerald-700 text-canvas font-semibold text-xs shadow-brutal-sm transition-all"
               >
                 <span>Analyze a Job →</span>
               </Link>

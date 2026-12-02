@@ -71,7 +71,7 @@ export default function SignUpPage() {
   if (isLoading || isAuthenticated) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center">
-        <div className="flex items-center space-x-3 text-emerald-500 font-bold text-sm">
+        <div className="flex items-center space-x-3 text-emerald-500 font-semibold text-sm">
           <Loader2 className="w-5 h-5 animate-spin" />
           <span>Loading...</span>
         </div>
@@ -80,9 +80,8 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden font-sans selection:bg-lime-400 selection:text-[#0B0B0F]">
+    <div className="min-h-screen bg-canvas text-ink flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden font-sans selection:bg-lime-400 selection:text-[#2A2420]">
       <div className="absolute inset-0 bg-dots pointer-events-none opacity-50"></div>
-      <div className="absolute top-16 left-[12%] w-14 h-14 rounded-full bg-blue-500 border-[3px] border-line hidden sm:block pointer-events-none"></div>
 
       {/* Header / Brand Logo */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center z-10">
@@ -90,7 +89,7 @@ export default function SignUpPage() {
           <ApplyAiLogo size="lg" withText textClassName="text-ink text-2xl" />
         </Link>
 
-        <h2 className="mt-6 text-3xl font-heading font-bold text-ink tracking-tight">
+        <h2 className="mt-6 text-3xl font-heading font-medium text-ink tracking-tight">
           Create your account
         </h2>
         <p className="mt-2 text-sm text-muted font-medium">
@@ -100,18 +99,18 @@ export default function SignUpPage() {
 
       {/* Form Card */}
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md z-10 px-4">
-        <div className="bg-surface py-8 px-6 sm:px-10 rounded-xl border-[2.5px] border-line shadow-brutal-lg">
+        <div className="bg-surface py-8 px-6 sm:px-10 rounded-xl border border-line shadow-brutal-lg">
           {error && (
-            <div className="mb-6 p-4 rounded-lg bg-red-100 border-2 border-line text-red-700 text-xs flex items-start space-x-3">
+            <div className="mb-6 p-4 rounded-lg bg-red-100 border border-line text-red-700 text-xs flex items-start space-x-3">
               <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-              <div className="flex-1 font-bold">{error}</div>
+              <div className="flex-1 font-semibold">{error}</div>
             </div>
           )}
 
           <form className="space-y-5" onSubmit={handleSubmit} noValidate>
             {/* Full Name Field */}
             <div>
-              <label htmlFor="name" className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
+              <label htmlFor="name" className="block text-xs font-semibold text-ink mb-1.5">
                 Full Name
               </label>
               <div className="relative">
@@ -133,7 +132,7 @@ export default function SignUpPage() {
 
             {/* Email Field */}
             <div>
-              <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
+              <label htmlFor="email" className="block text-xs font-semibold text-ink mb-1.5">
                 Email address
               </label>
               <div className="relative">
@@ -155,7 +154,7 @@ export default function SignUpPage() {
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
+              <label htmlFor="password" className="block text-xs font-semibold text-ink mb-1.5">
                 Password
               </label>
               <div className="relative">
@@ -187,7 +186,7 @@ export default function SignUpPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="brutal-btn w-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-3 px-4 text-sm flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="brutal-btn w-full bg-ink hover:bg-emerald-700 text-canvas font-semibold py-3 px-4 text-sm flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
@@ -207,7 +206,7 @@ export default function SignUpPage() {
           {/* Footer Link to Sign In */}
           <div className="mt-6 border-t-2 border-line-soft pt-6 text-center text-xs text-muted font-medium">
             Already have an account?{' '}
-            <Link href="/signin" className="font-bold text-emerald-600 hover:text-emerald-500 transition-colors">
+            <Link href="/signin" className="font-semibold text-emerald-600 hover:text-emerald-500 transition-colors">
               Sign In
             </Link>
           </div>
