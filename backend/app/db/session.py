@@ -4,10 +4,14 @@ from app.core.config import settings
 
 def get_engine():
     database_url = settings.DATABASE_URL
+    # Only psycopg 3 is installed; SQLAlchemy defaults postgres URLs to psycopg2.
+    for prefix in ("postgres://", "postgresql://"):
+        if database_url.startswith(prefix):
+            database_url = "postgresql+psycopg://" + database_url[len(prefix):]
     if "postgresql" in database_url:
         try:
-            # Fast check (1s timeout) to verify if Postgres is available
-            engine = create_engine(database_url, connect_args={"connect_timeout": 1}, pool_pre_ping=True)
+            # Generous timeout: a slow Postgres start must not silently fall back to throwaway SQLite
+            engine = create_engine(database_url, connect_args={"connect_timeout": 10}, pool_pre_ping=True)
             with engine.connect() as conn:
                 pass
             return engine

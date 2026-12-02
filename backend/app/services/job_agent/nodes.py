@@ -116,6 +116,10 @@ def parse_job_node(
         "\n========== NODE: PARSE JOB =========="
     )
 
+    if state.get("job_description"):
+        print("Job already parsed by pipeline. Skipping LLM parse.")
+        return {}
+
     # ------------------------------------------
     # Determine job input
     # ------------------------------------------
@@ -322,6 +326,9 @@ def tailor_resume_node(
     tailored_resume = ResumeTailor.tailor(
         state["resume"],
         state["job_description_text"],
+        validation_feedback="\n".join(
+            state.get("tailoring_validation_errors") or []
+        ),
     )
 
     # ------------------------------------------
@@ -523,6 +530,9 @@ def generate_cover_letter_node(
         CoverLetterGenerator.generate(
             state["resume"],
             state["job_description_text"],
+            validation_feedback="\n".join(
+                state.get("cover_letter_validation_errors") or []
+            ),
         )
     )
 

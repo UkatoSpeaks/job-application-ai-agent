@@ -1,3 +1,5 @@
+import asyncio
+
 from app.services.browser.job_page import (
     JobPageExtractor,
 )
@@ -59,8 +61,10 @@ class JobApplicationPipeline:
             "\n========== STEP 2: JOB PARSING =========="
         )
 
-        job = JobPageParser.parse(
-            job_page
+        # Blocking LLM call: run it off the event loop so other requests aren't stalled.
+        job = await asyncio.to_thread(
+            JobPageParser.parse,
+            job_page,
         )
 
         print(
@@ -92,6 +96,9 @@ class JobApplicationPipeline:
 
             "job_description_text":
                 job_description_text,
+
+            # Already parsed above; parse_job_node skips the second LLM call.
+            "job_description": job,
         }
 
         result = (

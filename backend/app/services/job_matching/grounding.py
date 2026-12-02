@@ -13,7 +13,29 @@ from app.services.job_matching.matcher import (
 )
 
 
+# Tech names that are also everyday English ("express my interest", "go beyond").
+AMBIGUOUS_TECH_WORDS = {
+    "express", "go", "spring", "swift", "rust",
+    "react", "flask", "ruby", "agile",
+}
+
+
 class GroundingValidator:
+
+    @staticmethod
+    def is_tech_usage(text: str, keyword: str) -> bool:
+        """Plain English-word keywords count only capitalized ("Go");
+        aliases like "express.js" count in any case."""
+        if keyword.lower() in AMBIGUOUS_TECH_WORDS:
+            return re.search(
+                r"(?<!\w)" + re.escape(keyword.capitalize()) + r"(?!\w)",
+                text,
+            ) is not None
+        return re.search(
+            r"(?<!\w)" + re.escape(keyword) + r"(?!\w)",
+            text,
+            re.IGNORECASE,
+        ) is not None
 
     # ==========================================================
     # Normalization
@@ -286,6 +308,12 @@ class GroundingValidator:
                 pattern,
                 normalized_text,
             ):
+
+                if (
+                    keyword_normalized in AMBIGUOUS_TECH_WORDS
+                    and not cls.is_tech_usage(text, keyword)
+                ):
+                    continue
 
                 found.add(
                     keyword_normalized

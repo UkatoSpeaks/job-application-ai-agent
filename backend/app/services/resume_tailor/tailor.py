@@ -28,6 +28,7 @@ class ResumeTailor:
         cls,
         resume: ParsedResume,
         job_description: str,
+        validation_feedback: str = "",
     ) -> ResumeTailorResponse:
 
         llm = ChatGroq(
@@ -41,6 +42,7 @@ class ResumeTailor:
         messages = cls.prompt.format_messages(
             resume=resume.model_dump_json(indent=2),
             job_description=job_description,
+            validation_feedback=validation_feedback or "None",
         )
 
         print("\n========== SENDING TO GROQ ==========\n")

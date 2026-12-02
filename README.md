@@ -29,7 +29,9 @@ An autonomous AI Co-Pilot for job seekers that analyzes job postings, calculates
 cd backend
 python -m venv .venv
 source .venv/bin/activate  # Or `.venv\Scripts\activate` on Windows
-pip install -r requirements.txt
+pip install -r requirements.txt   # or: uv sync
+playwright install chromium       # browser used to read job pages
+# create backend/.env containing at least JWT_SECRET_KEY=... and GROQ_API_KEY=...
 uvicorn app.main:app --reload --port 8000
 ```
 

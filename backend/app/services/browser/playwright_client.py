@@ -1,6 +1,3 @@
-import sys
-import asyncio
-import subprocess
 from playwright.async_api import (
     async_playwright,
     Browser,
@@ -29,13 +26,12 @@ class PlaywrightClient:
                 )
             )
         except Exception as e:
-            print(f"Playwright chromium launch error: {e}. Attempting auto-install of chromium...")
-            subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=True)
-            self.browser = (
-                await self.playwright.chromium.launch(
-                    headless=True
-                )
-            )
+            # Installing here would block the server for minutes; install at build/setup time instead.
+            await self.close()
+            raise RuntimeError(
+                "Browser is not available on the server. "
+                "Run `playwright install chromium` in the backend environment."
+            ) from e
 
         print("Browser started.")
 
