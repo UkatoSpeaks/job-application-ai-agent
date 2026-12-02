@@ -47,6 +47,8 @@ class JobDescriptionLLMParser:
             temperature=0,
             reasoning_effort="low",
             max_tokens=8192,
+            # Free tier is 8k tokens/min; the SDK waits Groq's retry-after between attempts.
+            max_retries=6,
         )
 
         messages = cls.prompt.format_messages(
