@@ -10,6 +10,7 @@ from fastapi import (
     HTTPException,
     UploadFile,
 )
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -379,7 +380,8 @@ async def analyze_job(
                 similarity_score=float(s_score),
                 matched_skills_count=matched_cnt,
                 missing_skills_count=missing_cnt,
-                result_data=response,
+                # Response holds Pydantic models (e.g. cover_letter); the JSON column needs plain data.
+                result_data=jsonable_encoder(response),
             )
             db.add(analysis_record)
             db.commit()
