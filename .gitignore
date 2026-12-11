@@ -16,6 +16,7 @@
 # Environment Variables
 .env
 .env.*
+!.env.example
 
 # Uploads & Data
 uploads/

@@ -31,9 +31,11 @@ python -m venv .venv
 source .venv/bin/activate  # Or `.venv\Scripts\activate` on Windows
 pip install -r requirements.txt   # or: uv sync
 playwright install chromium       # browser used to read job pages
-# create backend/.env containing at least JWT_SECRET_KEY=... and GROQ_API_KEY=...
+cp .env.example .env              # then set JWT_SECRET_KEY and GROQ_API_KEY
 uvicorn app.main:app --reload --port 8000
 ```
+
+> **Local dev:** the sample job presets are served by the frontend at `http://localhost:3000`, which the backend blocks by default (it refuses job URLs that point at private or local addresses, to prevent SSRF). To use them locally, set `ALLOW_PRIVATE_JOB_URLS=true` in `backend/.env`. Leave it unset (`false`) on any deployed server.
 
 ### 2. Start Next.js Frontend
 ```bash
