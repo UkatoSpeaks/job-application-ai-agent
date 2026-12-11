@@ -5,6 +5,7 @@ from app.schemas.resume import ParsedResume
 from app.schemas.job_description import JobDescription
 from app.schemas.job_page import JobPage
 from app.schemas.match import ResumeJobMatch
+from app.schemas.evidence import EvidenceMap
 from app.schemas.tailor import ResumeTailorResponse
 from app.schemas.cover_letter import CoverLetterResponse
 
@@ -46,6 +47,9 @@ class JobAgentState(TypedDict, total=False):
     match_score: int
 
     similarity: int
+
+    # None when the evidence check failed or the job listed no requirements
+    evidence_map: EvidenceMap | None
 
     # ---------------------------------
     # AI Outputs

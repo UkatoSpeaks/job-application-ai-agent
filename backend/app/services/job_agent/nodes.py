@@ -32,6 +32,10 @@ from app.services.job_matching.similarity import (
     SimilarityCalculator,
 )
 
+from app.services.job_matching.evidence import (
+    EvidenceMatcher,
+)
+
 from app.services.resume_tailor.tailor import (
     ResumeTailor,
 )
@@ -181,7 +185,7 @@ async def parse_job_node(
 # Match Resume With Job
 # ==========================================================
 
-def match_resume_node(
+async def match_resume_node(
     state: JobAgentState,
 ) -> dict:
 
@@ -199,32 +203,61 @@ def match_resume_node(
             )
         )
 
+        # The run must never fail because of the evidence map.
+        try:
+            evidence_map = await asyncio.to_thread(
+                EvidenceMatcher.check,
+                state["resume_text"],
+                state["job_description"],
+            )
+        except Exception as e:
+            logger.warning(
+                "Evidence check failed, using keyword matching: {}: {}",
+                type(e).__name__,
+                e,
+            )
+            evidence_map = None
+
+        if evidence_map:
+
+            # Only the score changes: matched/missing skills stay short skill names
+            # (the tailored resume and cover letter views read them as such).
+            match = match.model_copy(update={"match_score": evidence_map.score})
+
         match_score = match.match_score
 
         logger.debug("Matched skills: {}", match.matched_skills)
         logger.debug("Missing skills: {}", match.missing_skills)
 
-        # Same threshold as route_after_match.
-        next_step = (
-            "tailoring resume"
-            if match_score < 70
-            else "strong match, skipping tailoring"
-        )
+        if evidence_map:
+            counts = evidence_map.counts
+            event["message"] = (
+                f"Checked {plural(len(evidence_map.items), 'requirement')}: "
+                f"{counts.met} met, {counts.partial} partial, {counts.missing} missing "
+                f"(score {match_score}/100)"
+            )
+        else:
+            event["message"] = (
+                "Used keyword matching (evidence check unavailable), "
+                f"score {match_score}/100"
+            )
 
-        event["message"] = (
-            f"Match score {match_score}/100: {next_step}"
-        )
         event["data"] = {
             "match_score": match_score,
             "similarity": similarity,
             "matched_skills_count": len(match.matched_skills),
             "missing_skills_count": len(match.missing_skills),
+            "evidence_source": "llm" if evidence_map else "fallback",
+            "evidence_counts": (
+                evidence_map.counts.model_dump() if evidence_map else None
+            ),
         }
 
     return {
         "match": match,
         "match_score": match_score,
         "similarity": similarity,
+        "evidence_map": evidence_map,
         "trace": [event],
     }
 

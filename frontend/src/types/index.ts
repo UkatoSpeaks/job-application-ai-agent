@@ -90,6 +90,25 @@ export interface MatchDetails {
   recommendations: string[];
 }
 
+export type EvidenceVerdict = 'met' | 'partial' | 'missing';
+
+export interface EvidenceItem {
+  requirement: string;
+  priority: 'required' | 'preferred';
+  verdict: EvidenceVerdict;
+  /** Lines copied from the user's resume (1-based line numbers). */
+  evidence: { line: number; text: string }[];
+  reason: string;
+  verified: boolean;
+}
+
+export interface EvidenceMapData {
+  items: EvidenceItem[];
+  score: number;
+  counts: Record<EvidenceVerdict, number>;
+  source: 'llm' | 'fallback';
+}
+
 export interface JobMatchResponse {
   resume: ParsedResume;
   job_description: ParsedJobDescription;
@@ -108,6 +127,8 @@ export interface JobAgentResponse {
   success: boolean;
   job: ParsedJobDescription;
   match: MatchDetails;
+  /** Missing on older saved analyses and when the evidence check fell back. */
+  evidence_map?: EvidenceMapData | null;
   original_resume?: ParsedResume | null;
   tailored_resume?: ParsedResume | null;
   cover_letter?: string | CoverLetterDetails;

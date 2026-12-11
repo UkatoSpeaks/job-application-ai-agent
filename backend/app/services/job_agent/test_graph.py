@@ -82,6 +82,8 @@ def patch_services(stack: ExitStack, match_score: int, tailor_outputs=None) -> d
             ),
         ),
         "similarity": p((nodes.SimilarityCalculator, "percentage"), return_value=48),
+        # None = evidence check unavailable, so the keyword matcher's score above is used.
+        "evidence": p((nodes.EvidenceMatcher, "check"), return_value=None),
         "tailor": p((nodes.ResumeTailor, "tailor"), side_effect=tailor_outputs),
         "validate_tailored": p(
             (nodes.GroundingValidator, "validate_tailored_resume"),
@@ -167,7 +169,13 @@ class JobAgentGraphTest(unittest.IsolatedAsyncioTestCase):
         events = result["trace"]
         self.assertEqual(events[1]["message"], f"Read job page ({len(JOB_PAGE.job_description):,} characters)")
         self.assertEqual(events[2]["message"], "Parsed job: AI Engineer Intern at Acme")
-        self.assertEqual(events[3]["message"], "Match score 55/100: tailoring resume")
+        self.assertEqual(
+            events[3]["message"],
+            "Used keyword matching (evidence check unavailable), score 55/100",
+        )
+        self.assertEqual(events[3]["data"]["evidence_source"], "fallback")
+        self.assertIsNone(result["evidence_map"])
+        mocks["evidence"].assert_called_once_with("resume text", JOB)
         self.assertEqual(events[3]["data"]["match_score"], 55)
 
         self.assertEqual(events[4]["status"], "retry")
@@ -226,7 +234,7 @@ class JobAgentGraphTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["trace"][1]["data"]["source"], "text")
         self.assertEqual(
             result["trace"][2]["message"],
-            "Match score 85/100: strong match, skipping tailoring",
+            "Used keyword matching (evidence check unavailable), score 85/100",
         )
 
     async def test_no_job_input_raises(self):

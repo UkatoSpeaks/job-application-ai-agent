@@ -6,6 +6,7 @@ import { FileUpload } from '@/components/ui/FileUpload';
 import { ScoreGauge } from '@/components/ui/ScoreGauge';
 import { runJobAgentPipeline, getErrorMessage } from '@/lib/api';
 import { JobAgentResponse } from '@/types';
+import { EvidenceMap } from '@/components/EvidenceMap';
 import { Globe, ArrowRight, CheckCircle2, AlertCircle, Copy, Check, Building, MapPin, Briefcase } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -189,37 +190,43 @@ export const JobAgentTab: React.FC = () => {
             </GlassCard>
           </div>
 
-          {/* Skill Gap Matrix */}
-          <GlassCard className="space-y-4">
-            <h4 className="text-sm font-medium text-purple-700">Skill & Keyword Gap Breakdown</h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-3">
-                <p className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4" /> Matched Skills & Keywords ({result.match.matched_skills.length})
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {result.match.matched_skills.map((skill, i) => (
-                    <span key={i} className="px-2.5 py-1 rounded-lg text-xs bg-emerald-500/10 text-emerald-700 border border-emerald-500/30">
-                      {skill}
-                    </span>
-                  ))}
+          {/* Evidence map when available, otherwise the keyword skill chips */}
+          {result.evidence_map ? (
+            <GlassCard>
+              <EvidenceMap data={result.evidence_map} />
+            </GlassCard>
+          ) : (
+            <GlassCard className="space-y-4">
+              <h4 className="text-sm font-medium text-purple-700">Skill & Keyword Gap Breakdown</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4" /> Matched Skills & Keywords ({result.match.matched_skills.length})
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {result.match.matched_skills.map((skill, i) => (
+                      <span key={i} className="px-2.5 py-1 rounded-lg text-xs bg-emerald-500/10 text-emerald-700 border border-emerald-500/30">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              <div className="space-y-3">
-                <p className="text-xs font-semibold text-rose-400 flex items-center gap-1.5">
-                  <AlertCircle className="w-4 h-4" /> Missing / Gap Skills ({result.match.missing_skills.length})
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {result.match.missing_skills.map((skill, i) => (
-                    <span key={i} className="px-2.5 py-1 rounded-lg text-xs bg-rose-500/10 text-rose-700 border border-rose-500/30">
-                      {skill}
-                    </span>
-                  ))}
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold text-rose-400 flex items-center gap-1.5">
+                    <AlertCircle className="w-4 h-4" /> Missing / Gap Skills ({result.match.missing_skills.length})
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {result.match.missing_skills.map((skill, i) => (
+                      <span key={i} className="px-2.5 py-1 rounded-lg text-xs bg-rose-500/10 text-rose-700 border border-rose-500/30">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          </GlassCard>
+            </GlassCard>
+          )}
 
           {/* Cover Letter Output */}
           {result.cover_letter && (

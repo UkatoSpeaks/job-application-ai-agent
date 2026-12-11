@@ -290,6 +290,9 @@ async def analyze_job(
 
             "match": match_response,
 
+            # Requirement-by-requirement verdicts with resume quotes; None on fallback.
+            "evidence_map": agent_result.get("evidence_map"),
+
             "original_resume": (
                 serialize_resume(parsed_resume)
                 if parsed_resume

@@ -20,6 +20,7 @@ import {
 
 import { motion } from 'framer-motion';
 import { JobAgentResponse } from '@/types';
+import { EvidenceMap } from '@/components/EvidenceMap';
 
 interface JobAnalysisDashboardProps {
   data?: JobAgentResponse | null;
@@ -193,20 +194,26 @@ export const JobAnalysisDashboard: React.FC<JobAnalysisDashboardProps> = ({
               transition={{ delay: 0.14 }}
               className="rounded-2xl border border-line-soft bg-surface p-6 shadow-brutal-xs"
             >
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-soft pb-4">
-                <div>
-                  <p className="text-xs font-semibold text-muted">Skills intelligence</p>
-                  <h2 className="mt-1 text-lg font-medium text-ink">Your strongest evidence</h2>
-                </div>
-                <span className="rounded-full border border-line-soft bg-canvas px-3 py-1 text-xs font-semibold text-ink">
-                  {matchedSkills.length} matched · {missingSkills.length} to address
-                </span>
-              </div>
+              {data.evidence_map ? (
+                <EvidenceMap data={data.evidence_map} />
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-soft pb-4">
+                    <div>
+                      <p className="text-xs font-semibold text-muted">Skills intelligence</p>
+                      <h2 className="mt-1 text-lg font-medium text-ink">Your strongest evidence</h2>
+                    </div>
+                    <span className="rounded-full border border-line-soft bg-canvas px-3 py-1 text-xs font-semibold text-ink">
+                      {matchedSkills.length} matched · {missingSkills.length} to address
+                    </span>
+                  </div>
 
-              <div className="mt-5 grid gap-6 md:grid-cols-2">
-                <SkillGroup title="Already demonstrated" skills={matchedSkills} good />
-                <SkillGroup title="Opportunities to address" skills={missingSkills} />
-              </div>
+                  <div className="mt-5 grid gap-6 md:grid-cols-2">
+                    <SkillGroup title="Already demonstrated" skills={matchedSkills} good />
+                    <SkillGroup title="Opportunities to address" skills={missingSkills} />
+                  </div>
+                </>
+              )}
             </motion.section>
 
             <motion.section
