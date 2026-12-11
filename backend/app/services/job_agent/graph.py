@@ -168,16 +168,3 @@ builder.add_conditional_edges(
 # ==========================================================
 
 job_agent_graph = builder.compile()
-
-
-print(
-    "\n========================================"
-)
-
-print(
-    "JOB AGENT GRAPH COMPILED SUCCESSFULLY"
-)
-
-print(
-    "========================================\n"
-)

@@ -1,7 +1,19 @@
+import asyncio
+
+from loguru import logger
+
 from app.services.job_agent.state import JobAgentState
+
+from app.services.job_agent.edges import MAX_RETRIES
+
+from app.services.job_agent.tracing import trace_node
 
 from app.services.browser.job_page import (
     JobPageExtractor,
+)
+
+from app.services.browser.job_page_parser import (
+    JobPageParser,
 )
 
 from app.services.job_matching.llm_parser import (
@@ -41,20 +53,25 @@ def parse_resume_node(
     state: JobAgentState,
 ) -> dict:
 
-    print(
-        "\n========== NODE: PARSE RESUME =========="
-    )
+    # Rule-based and fast; LangGraph runs sync nodes in a worker thread.
+    with trace_node("parse_resume") as event:
 
-    resume = ResumeParser.parse(
-        state["resume_text"]
-    )
+        resume = ResumeParser.parse(
+            state["resume_text"]
+        )
 
-    print(
-        "Resume parsed successfully."
-    )
+        event["message"] = (
+            f"Read your resume ({plural(len(resume.experience), 'job')}, "
+            f"{plural(len(resume.projects), 'project')})"
+        )
+        event["data"] = {
+            "experience_count": len(resume.experience),
+            "project_count": len(resume.projects),
+        }
 
     return {
         "resume": resume,
+        "trace": [event],
     }
 
 
@@ -66,41 +83,33 @@ async def extract_job_page_node(
     state: JobAgentState,
 ) -> dict:
 
-    print(
-        "\n========== NODE: EXTRACT JOB PAGE =========="
-    )
+    with trace_node("extract_job_page") as event:
 
-    job_url = state.get("job_url")
+        job_url = state.get("job_url")
 
-    if not job_url:
-        raise ValueError(
-            "job_url is required for "
-            "browser-based job extraction."
+        if not job_url:
+            raise ValueError(
+                "job_url is required for "
+                "browser-based job extraction."
+            )
+
+        job_page = await JobPageExtractor.extract(
+            job_url
         )
 
-    print(
-        f"Job URL: {job_url}"
-    )
+        characters = len(job_page.job_description)
 
-    job_page = await JobPageExtractor.extract(
-        job_url
-    )
-
-    print(
-        "\nJob page extracted successfully."
-    )
-
-    print(
-        f"Page URL: {job_page.url}"
-    )
-
-    print(
-        f"Characters: "
-        f"{len(job_page.job_description)}"
-    )
+        event["message"] = (
+            f"Read job page ({characters:,} characters)"
+        )
+        event["data"] = {
+            "url": job_page.url,
+            "characters": characters,
+        }
 
     return {
         "job_page": job_page,
+        "trace": [event],
     }
 
 
@@ -108,88 +117,63 @@ async def extract_job_page_node(
 # Parse Job Description
 # ==========================================================
 
-def parse_job_node(
+async def parse_job_node(
     state: JobAgentState,
 ) -> dict:
 
-    print(
-        "\n========== NODE: PARSE JOB =========="
-    )
+    with trace_node("parse_job") as event:
 
-    if state.get("job_description"):
-        print("Job already parsed by pipeline. Skipping LLM parse.")
-        return {}
+        job_page = state.get("job_page")
 
-    # ------------------------------------------
-    # Determine job input
-    # ------------------------------------------
+        if job_page:
 
-    job_description_text = state.get(
-        "job_description_text"
-    )
+            # Job URL flow: structured page parser (also rejects empty / expired postings).
+            job_description = await asyncio.to_thread(
+                JobPageParser.parse,
+                job_page,
+            )
 
-    job_page = state.get(
-        "job_page"
-    )
+            # Tailoring and the cover letter read this text; use the
+            # cleaned structured version, not the raw page dump.
+            job_description_text = build_job_description_text(
+                job_description
+            )
 
-    # ------------------------------------------
-    # Job URL flow
-    # ------------------------------------------
+        else:
 
-    if job_page:
+            # Manual text flow.
+            job_description_text = state.get(
+                "job_description_text"
+            )
 
-        print(
-            "Using job description extracted "
-            "from browser."
+            if not job_description_text:
+                raise ValueError(
+                    "No job description available."
+                )
+
+            job_description = await asyncio.to_thread(
+                JobDescriptionLLMParser.parse,
+                job_description_text,
+            )
+
+        title = job_description.title or "Untitled role"
+
+        event["message"] = (
+            f"Parsed job: {title} at {job_description.company}"
+            if job_description.company
+            else f"Parsed job: {title}"
         )
-
-        job_description_text = (
-            job_page.job_description
-        )
-
-    # ------------------------------------------
-    # Validate input
-    # ------------------------------------------
-
-    if not job_description_text:
-
-        raise ValueError(
-            "No job description available."
-        )
-
-    # ------------------------------------------
-    # Parse with LLM
-    # ------------------------------------------
-
-    job_description = (
-        JobDescriptionLLMParser.parse(
-            job_description_text
-        )
-    )
-
-    print(
-        "\nJob description parsed successfully."
-    )
-
-    print(
-        f"Title: {job_description.title}"
-    )
-
-    print(
-        f"Company: {job_description.company}"
-    )
-
-    print(
-        f"Location: {job_description.location}"
-    )
+        event["data"] = {
+            "title": job_description.title,
+            "company": job_description.company,
+            "location": job_description.location,
+            "source": "url" if job_page else "text",
+        }
 
     return {
         "job_description": job_description,
-
-        # Keep the extracted/manual text in state.
-        "job_description_text": (
-            job_description_text
-        ),
+        "job_description_text": job_description_text,
+        "trace": [event],
     }
 
 
@@ -201,96 +185,47 @@ def match_resume_node(
     state: JobAgentState,
 ) -> dict:
 
-    print(
-        "\n========== NODE: MATCH RESUME =========="
-    )
+    with trace_node("match_resume") as event:
 
-    # ------------------------------------------
-    # Resume ↔ Job Match
-    # ------------------------------------------
-
-    match = ResumeJobMatcher.match(
-        state["resume"],
-        state["job_description"],
-    )
-
-    # ------------------------------------------
-    # Semantic Similarity
-    # ------------------------------------------
-
-    similarity = (
-        SimilarityCalculator.percentage(
+        match = ResumeJobMatcher.match(
             state["resume"],
             state["job_description"],
         )
-    )
 
-    match_score = match.match_score
-
-    # ------------------------------------------
-    # Print Match Results
-    # ------------------------------------------
-
-    print(
-        f"Match Score: {match_score}"
-    )
-
-    print(
-        f"Similarity: {similarity}"
-    )
-
-    print("\nMatched Skills:")
-    print(match.matched_skills)
-
-    print("\nMissing Skills:")
-    print(match.missing_skills)
-
-    # ------------------------------------------
-    # Keyword Results
-    #
-    # Your current ResumeJobMatch schema does
-    # not appear to expose these fields.
-    #
-    # Therefore use hasattr() so the graph
-    # doesn't crash if they aren't present.
-    # ------------------------------------------
-
-    if hasattr(match, "matched_keywords"):
-
-        print("\nMatched Keywords:")
-        print(match.matched_keywords)
-
-    else:
-
-        print(
-            "\nMatched Keywords:"
-        )
-        print(
-            "Not available in ResumeJobMatch schema."
+        similarity = (
+            SimilarityCalculator.percentage(
+                state["resume"],
+                state["job_description"],
+            )
         )
 
-    if hasattr(match, "missing_keywords"):
+        match_score = match.match_score
 
-        print("\nMissing Keywords:")
-        print(match.missing_keywords)
+        logger.debug("Matched skills: {}", match.matched_skills)
+        logger.debug("Missing skills: {}", match.missing_skills)
 
-    else:
-
-        print(
-            "\nMissing Keywords:"
-        )
-        print(
-            "Not available in ResumeJobMatch schema."
+        # Same threshold as route_after_match.
+        next_step = (
+            "tailoring resume"
+            if match_score < 70
+            else "strong match, skipping tailoring"
         )
 
-    # ------------------------------------------
-    # Return State
-    # ------------------------------------------
+        event["message"] = (
+            f"Match score {match_score}/100: {next_step}"
+        )
+        event["data"] = {
+            "match_score": match_score,
+            "similarity": similarity,
+            "matched_skills_count": len(match.matched_skills),
+            "missing_skills_count": len(match.missing_skills),
+        }
 
     return {
         "match": match,
         "match_score": match_score,
         "similarity": similarity,
+        "trace": [event],
     }
 
 
@@ -298,187 +233,192 @@ def match_resume_node(
 # Tailor Resume
 # ==========================================================
 
-def tailor_resume_node(
+async def tailor_resume_node(
     state: JobAgentState,
 ) -> dict:
 
-    print(
-        "\n========== NODE: TAILOR RESUME =========="
-    )
+    with trace_node("tailor_resume") as event:
 
-    # ------------------------------------------
-    # Retry count
-    # ------------------------------------------
+        retry_count = state.get(
+            "tailor_retry_count",
+            0,
+        )
 
-    retry_count = state.get(
-        "tailor_retry_count",
-        0,
-    )
+        attempt = retry_count + 1
 
-    print(
-        f"Tailor attempt: {retry_count + 1}"
-    )
+        # ------------------------------------------
+        # Generate (blocking LLM call, off the event loop)
+        # ------------------------------------------
 
-    # ------------------------------------------
-    # Generate
-    # ------------------------------------------
-
-    tailored_resume = ResumeTailor.tailor(
-        state["resume"],
-        state["job_description_text"],
-        validation_feedback="\n".join(
-            state.get("tailoring_validation_errors") or []
-        ),
-    )
-
-    # ------------------------------------------
-    # Validate
-    # ------------------------------------------
-
-    print(
-        "\nValidating tailored resume..."
-    )
-
-    validated_resume = (
-        GroundingValidator.validate_tailored_resume(
+        tailored_resume = await asyncio.to_thread(
+            ResumeTailor.tailor,
             state["resume"],
-            tailored_resume,
+            state["job_description_text"],
+            validation_feedback="\n".join(
+                state.get("tailoring_validation_errors") or []
+            ),
         )
-    )
 
-    print(
-        "Tailored resume validation completed."
-    )
+        # ------------------------------------------
+        # Validate
+        # ------------------------------------------
 
-    # ------------------------------------------
-    # Validation
-    # ------------------------------------------
-
-    validation_errors = []
-
-    # ------------------------------------------
-    # Resume skills
-    #
-    # Use GroundingValidator.get_resume_skills()
-    # so skills from:
-    #
-    # 1. Resume skills
-    # 2. Experience tech stack
-    # 3. Project tech stack
-    #
-    # are all recognized.
-    # ------------------------------------------
-
-    original_skills = (
-        GroundingValidator.get_resume_skills(
-            state["resume"]
+        validated_resume = (
+            GroundingValidator.validate_tailored_resume(
+                state["resume"],
+                tailored_resume,
+            )
         )
-    )
 
-    invalid_skills = [
-        skill
-        for skill in validated_resume.improved_skills
-        if GroundingValidator.normalize(
+        validation_errors = []
+
+        # ------------------------------------------
+        # Resume skills
+        #
+        # Use GroundingValidator.get_resume_skills()
+        # so skills from:
+        #
+        # 1. Resume skills
+        # 2. Experience tech stack
+        # 3. Project tech stack
+        #
+        # are all recognized.
+        # ------------------------------------------
+
+        original_skills = (
+            GroundingValidator.get_resume_skills(
+                state["resume"]
+            )
+        )
+
+        invalid_skills = [
             skill
-        ) not in original_skills
-    ]
+            for skill in validated_resume.improved_skills
+            if GroundingValidator.normalize(
+                skill
+            ) not in original_skills
+        ]
 
-    if invalid_skills:
+        if invalid_skills:
 
-        validation_errors.append(
-            "Unsupported skills: "
-            + ", ".join(invalid_skills)
-        )
-
-    # ------------------------------------------
-    # Project validation
-    # ------------------------------------------
-
-    project_titles = (
-        GroundingValidator.get_project_titles(
-            state["resume"]
-        )
-    )
-
-    invalid_projects = [
-        project.title
-        for project
-        in validated_resume.project_improvements
-        if GroundingValidator.normalize(
-            project.title
-        ) not in project_titles
-    ]
-
-    if invalid_projects:
-
-        validation_errors.append(
-            "Unsupported projects: "
-            + ", ".join(invalid_projects)
-        )
-
-    # ------------------------------------------
-    # Company validation
-    # ------------------------------------------
-
-    company_names = (
-        GroundingValidator.get_companies(
-            state["resume"]
-        )
-    )
-
-    invalid_companies = [
-        experience.company
-        for experience
-        in validated_resume.experience_improvements
-        if GroundingValidator.normalize(
-            experience.company
-        ) not in company_names
-    ]
-
-    if invalid_companies:
-
-        validation_errors.append(
-            "Unsupported companies: "
-            + ", ".join(invalid_companies)
-        )
-
-    # ------------------------------------------
-    # Validation result
-    # ------------------------------------------
-
-    validated = not validation_errors
-
-    print(
-        f"Tailored Resume Validated: {validated}"
-    )
-
-    if validation_errors:
-
-        print(
-            "\nValidation Errors:"
-        )
-
-        for error in validation_errors:
-
-            print(
-                f"- {error}"
+            validation_errors.append(
+                "Unsupported skills: "
+                + ", ".join(invalid_skills)
             )
 
-    else:
+        # ------------------------------------------
+        # Project validation
+        # ------------------------------------------
 
-        print(
-            "No structural grounding errors found."
+        project_titles = (
+            GroundingValidator.get_project_titles(
+                state["resume"]
+            )
         )
 
-    # ------------------------------------------
-    # Retry count
-    # ------------------------------------------
+        invalid_projects = [
+            project.title
+            for project
+            in validated_resume.project_improvements
+            if GroundingValidator.normalize(
+                project.title
+            ) not in project_titles
+        ]
 
-    next_retry_count = retry_count
+        if invalid_projects:
 
-    if not validated:
+            validation_errors.append(
+                "Unsupported projects: "
+                + ", ".join(invalid_projects)
+            )
 
-        next_retry_count += 1
+        # ------------------------------------------
+        # Company validation
+        # ------------------------------------------
+
+        company_names = (
+            GroundingValidator.get_companies(
+                state["resume"]
+            )
+        )
+
+        invalid_companies = [
+            experience.company
+            for experience
+            in validated_resume.experience_improvements
+            if GroundingValidator.normalize(
+                experience.company
+            ) not in company_names
+        ]
+
+        if invalid_companies:
+
+            validation_errors.append(
+                "Unsupported companies: "
+                + ", ".join(invalid_companies)
+            )
+
+        # ------------------------------------------
+        # Validation result
+        # ------------------------------------------
+
+        validated = not validation_errors
+
+        for error in validation_errors:
+            logger.warning("Tailored resume grounding error: {}", error)
+
+        next_retry_count = retry_count
+
+        if not validated:
+
+            next_retry_count += 1
+
+        # ------------------------------------------
+        # Trace
+        # ------------------------------------------
+
+        if validated:
+
+            event["message"] = (
+                "Resume tailored"
+                if attempt == 1
+                else f"Resume tailored on attempt {attempt}"
+            )
+
+        else:
+
+            found = ", ".join(
+                plural(count, singular, many)
+                for count, singular, many in (
+                    (len(invalid_skills), "skill", "skills"),
+                    (len(invalid_projects), "project", "projects"),
+                    (len(invalid_companies), "company", "companies"),
+                )
+                if count
+            )
+
+            # Same condition as route_after_tailoring.
+            if next_retry_count < MAX_RETRIES:
+                event["status"] = "retry"
+                event["message"] = (
+                    f"Tailoring attempt {attempt}: found {found} "
+                    "not in your resume, trying again"
+                )
+            else:
+                event["message"] = (
+                    f"Tailoring attempt {attempt}: found {found} "
+                    "not in your resume, keeping this version"
+                )
+
+        event["data"] = {
+            "attempt": attempt,
+            "validated": validated,
+            "retry_count": next_retry_count,
+            "validation_error_count": len(validation_errors),
+            "unsupported_skills": len(invalid_skills),
+            "unsupported_projects": len(invalid_projects),
+            "unsupported_companies": len(invalid_companies),
+        }
 
     return {
         "tailored_resume": validated_resume,
@@ -494,6 +434,8 @@ def tailor_resume_node(
         "tailoring_validation_errors": (
             validation_errors
         ),
+
+        "trace": [event],
     }
 
 
@@ -501,98 +443,86 @@ def tailor_resume_node(
 # Generate Cover Letter
 # ==========================================================
 
-def generate_cover_letter_node(
+async def generate_cover_letter_node(
     state: JobAgentState,
 ) -> dict:
 
-    print(
-        "\n========== NODE: GENERATE COVER LETTER =========="
-    )
+    with trace_node("generate_cover_letter") as event:
 
-    # ------------------------------------------
-    # Retry count
-    # ------------------------------------------
+        retry_count = state.get(
+            "cover_letter_retry_count",
+            0,
+        )
 
-    retry_count = state.get(
-        "cover_letter_retry_count",
-        0,
-    )
+        attempt = retry_count + 1
 
-    print(
-        f"Cover letter attempt: {retry_count + 1}"
-    )
+        # ------------------------------------------
+        # Generate (blocking LLM call, off the event loop)
+        # ------------------------------------------
 
-    # ------------------------------------------
-    # Generate
-    # ------------------------------------------
-
-    cover_letter = (
-        CoverLetterGenerator.generate(
+        cover_letter = await asyncio.to_thread(
+            CoverLetterGenerator.generate,
             state["resume"],
             state["job_description_text"],
             validation_feedback="\n".join(
                 state.get("cover_letter_validation_errors") or []
             ),
         )
-    )
 
-    # ------------------------------------------
-    # Validate
-    # ------------------------------------------
+        # ------------------------------------------
+        # Validate
+        # ------------------------------------------
 
-    print(
-        "\nValidating cover letter..."
-    )
-
-    (
-        validated_cover_letter,
-        validation_errors,
-    ) = GroundingValidator.validate_cover_letter(
-        state["resume"],
-        cover_letter,
-    )
-
-    validated = not validation_errors
-
-    # ------------------------------------------
-    # Print validation result
-    # ------------------------------------------
-
-    print(
-        f"Cover Letter Validated: {validated}"
-    )
-
-    if validation_errors:
-
-        print(
-            "\n========== COVER LETTER ERRORS =========="
+        (
+            validated_cover_letter,
+            validation_errors,
+        ) = GroundingValidator.validate_cover_letter(
+            state["resume"],
+            cover_letter,
         )
+
+        validated = not validation_errors
 
         for error in validation_errors:
+            logger.warning("Cover letter grounding error: {}", error)
 
-            print(
-                f"- {error}"
+        next_retry_count = retry_count
+
+        if not validated:
+
+            next_retry_count += 1
+
+        # ------------------------------------------
+        # Trace
+        # ------------------------------------------
+
+        if validated:
+
+            event["message"] = "Cover letter ready"
+
+        # Same condition as route_after_cover_letter.
+        elif next_retry_count < MAX_RETRIES:
+
+            event["status"] = "retry"
+            event["message"] = (
+                f"Cover letter attempt {attempt}: "
+                f"{plural(len(validation_errors), 'claim')} not backed by "
+                "your resume, trying again"
             )
 
-        print(
-            "========================================="
-        )
+        else:
 
-    else:
+            event["message"] = (
+                f"Cover letter ready ({plural(len(validation_errors), 'claim')} "
+                "could not be fully checked)"
+            )
 
-        print(
-            "No grounding errors found."
-        )
-
-    # ------------------------------------------
-    # Retry count
-    # ------------------------------------------
-
-    next_retry_count = retry_count
-
-    if not validated:
-
-        next_retry_count += 1
+        event["data"] = {
+            "attempt": attempt,
+            "validated": validated,
+            "retry_count": next_retry_count,
+            "validation_error_count": len(validation_errors),
+        }
 
     return {
         "cover_letter": validated_cover_letter,
@@ -608,4 +538,49 @@ def generate_cover_letter_node(
         "cover_letter_validation_errors": (
             validation_errors
         ),
+
+        "trace": [event],
     }
+
+
+# ==========================================================
+# Convert Structured Job → Text
+# ==========================================================
+
+def build_job_description_text(
+    job,
+) -> str:
+    """Render a parsed JobDescription as the text given to the tailor and cover-letter prompts."""
+
+    sections = []
+
+    if job.title:
+        sections.append(f"Job Title: {job.title}")
+
+    if job.company:
+        sections.append(f"Company: {job.company}")
+
+    if job.location:
+        sections.append(f"Location: {job.location}")
+
+    if job.summary:
+        sections.append(f"Summary:\n{job.summary}")
+
+    for heading, items in (
+        ("Responsibilities", job.responsibilities),
+        ("Required Skills", job.required_skills),
+        ("Preferred Skills", job.preferred_skills),
+        ("Qualifications", job.qualifications),
+    ):
+        if items:
+            sections.append(
+                f"{heading}:\n"
+                + "\n".join(f"- {item}" for item in items)
+            )
+
+    return "\n\n".join(sections)
+
+
+def plural(count: int, singular: str, many: str | None = None) -> str:
+    """plural(1, "skill") -> "1 skill"; plural(2, "skill") -> "2 skills"."""
+    return f"{count} {singular if count == 1 else (many or singular + 's')}"

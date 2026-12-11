@@ -1,4 +1,5 @@
-from typing import TypedDict
+import operator
+from typing import Annotated, TypedDict
 
 from app.schemas.resume import ParsedResume
 from app.schemas.job_description import JobDescription
@@ -77,3 +78,12 @@ class JobAgentState(TypedDict, total=False):
     tailoring_validation_errors: list[str]
 
     cover_letter_validation_errors: list[str]
+
+    # ---------------------------------
+    # Trace
+    #
+    # One event per node run, appended in order:
+    # {"node", "status", "message", "duration_ms", "data"}
+    # ---------------------------------
+
+    trace: Annotated[list[dict], operator.add]

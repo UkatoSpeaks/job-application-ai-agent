@@ -1,4 +1,3 @@
-import traceback
 from typing import Optional
 from urllib.parse import urlparse
 
@@ -11,6 +10,7 @@ from fastapi import (
     UploadFile,
 )
 from fastapi.encoders import jsonable_encoder
+from loguru import logger
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -130,16 +130,9 @@ async def analyze_job(
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
-    print("\n========================================")
-    print("JOB AGENT API REQUEST")
-    print("========================================")
-
     job_url = job_url.strip()
 
-
-    print(
-        f"Job URL received: {repr(job_url)}"
-    )
+    logger.info("Job agent request: {!r}", job_url)
 
     # Handle accidental Markdown URL
     if (
@@ -153,9 +146,7 @@ async def analyze_job(
             .rstrip(")")
         )
 
-    print(
-        f"Job URL normalized: {repr(job_url)}"
-    )
+    logger.debug("Job URL normalized: {!r}", job_url)
 
     # =========================================
     # Validate URL
@@ -189,18 +180,11 @@ async def analyze_job(
 
     try:
 
-        print(
-            f"Resume characters: "
-            f"{len(resume_text)}"
-        )
+        logger.info("Resume characters: {}", len(resume_text))
 
         # =========================================
         # Run Job Application Pipeline
         # =========================================
-
-        print(
-            "\n========== RUNNING PIPELINE =========="
-        )
 
         result = (
             await JobApplicationPipeline.run(
@@ -343,26 +327,13 @@ async def analyze_job(
             },
         }
 
-        print(
-            "\n========================================"
+        logger.info(
+            "Job agent success: {} at {} (match {}, similarity {})",
+            job.title,
+            job.company,
+            agent_result.get("match_score"),
+            agent_result.get("similarity"),
         )
-
-        print(
-            "JOB AGENT API SUCCESS"
-        )
-
-        print(
-            "========================================"
-        )
-
-        print(
-            f"Job: {job.title}"
-        )
-
-
-        print(f"Company: {job.company}")
-        print(f"Match Score: {agent_result.get('match_score')}")
-        print(f"Similarity: {agent_result.get('similarity')}")
 
         if current_user:
             m_score = agent_result.get("match_score") or 0.0
@@ -394,24 +365,14 @@ async def analyze_job(
         raise
 
     except ValueError as e:
-        print("\n========================================")
-        print("JOB AGENT VALIDATION ERROR")
-        print("========================================")
-        print(f"{type(e).__name__}: {e}")
+        logger.warning("Job agent validation error: {}: {}", type(e).__name__, e)
         raise HTTPException(
             status_code=400,
             detail=str(e),
         )
 
     except Exception as e:
-        print("\n========================================")
-        print("JOB AGENT ERROR")
-        print("========================================")
-        print(f"Error type: {type(e).__name__}")
-        print(f"Error: {e}")
-        print("\n========== TRACEBACK ==========")
-        traceback.print_exc()
-        print("========================================")
+        logger.exception("Job agent error: {}: {}", type(e).__name__, e)
         raise HTTPException(
             status_code=500,
             detail=f"{type(e).__name__}: {str(e)}",

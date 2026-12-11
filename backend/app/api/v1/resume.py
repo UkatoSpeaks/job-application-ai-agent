@@ -1,4 +1,4 @@
-import traceback
+from loguru import logger
 
 from fastapi import (
     APIRouter,
@@ -95,20 +95,13 @@ def match_resume(
     job_description: str = Form(...),
 ):
 
-    print("\n========================================")
-    print("MATCH ENDPOINT CALLED")
-    print("========================================")
-
+    logger.info("Match endpoint called")
 
     # ---------------------------------
     # Resume
     # ---------------------------------
 
-    print("\nExtracting Resume...")
-
     extracted_text = read_pdf_text(file)
-
-    print("Parsing Resume...")
 
     parsed_resume = ResumeParser.parse(
         extracted_text
@@ -118,30 +111,20 @@ def match_resume(
     # Job Description
     # ---------------------------------
 
-    print("\nCalling LLM Parser...")
-
     try:
 
         job = JobDescriptionLLMParser.parse(
             job_description
         )
 
-        print("\n========== PARSED JOB ==========")
-        print(job)
-        print("================================")
-
     except Exception:
 
-        print("\n========== LLM EXCEPTION ==========")
-        traceback.print_exc()
-        print("===================================\n")
+        logger.exception("Job description parsing failed")
         raise
 
     # ---------------------------------
     # Match
     # ---------------------------------
-
-    print("\nCalculating Match...")
 
     match = ResumeJobMatcher.match(
         parsed_resume,
@@ -153,7 +136,7 @@ def match_resume(
         job,
     )
 
-    print("\nFinished Matching.")
+    logger.info("Match complete: score {}", match.match_score)
 
     return {
         "resume": parsed_resume,
@@ -196,22 +179,13 @@ def generate_cover_letter(
     tone: str = Form("professional"),
 ):
 
-    print("\n========================================")
-    print("COVER LETTER ENDPOINT CALLED")
-    print("========================================")
-
-    print(f"Tone: {tone}")
-
+    logger.info("Cover letter endpoint called (tone: {})", tone)
 
     # ---------------------------------
     # Parse Resume
     # ---------------------------------
 
-    print("\nExtracting Resume...")
-
     extracted_text = read_pdf_text(file)
-
-    print("Parsing Resume...")
 
     parsed_resume = ResumeParser.parse(
         extracted_text
@@ -221,16 +195,10 @@ def generate_cover_letter(
     # Generate Cover Letter
     # ---------------------------------
 
-    print("\nGenerating Cover Letter...")
-
     cover_letter = CoverLetterGenerator.generate(
         resume=parsed_resume,
         job_description=job_description,
         tone=tone,
     )
-
-    print("\n========== SUCCESS ==========")
-    print("Cover Letter Generated")
-    print("=============================\n")
 
     return cover_letter

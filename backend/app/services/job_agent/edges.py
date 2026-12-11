@@ -1,5 +1,38 @@
+from loguru import logger
+
 from app.services.job_agent.state import JobAgentState
-from app.services.job_agent.state import JobAgentState
+
+
+# Retries allowed after a failed grounding check, for both the
+# tailored resume and the cover letter.
+MAX_RETRIES = 2
+
+
+# ==========================================================
+# After Resume Parsing
+# ==========================================================
+
+def route_after_resume(
+    state: JobAgentState,
+) -> str:
+    """
+    Decide how the job description should
+    enter the agent.
+    """
+
+    if state.get("job_url"):
+        logger.debug("Route: extract_job_page (job URL)")
+        return "extract_job_page"
+
+    if state.get("job_description_text"):
+        logger.debug("Route: parse_job (manual job description)")
+        return "parse_job"
+
+    raise ValueError(
+        "No job input provided. "
+        "Provide either job_url or "
+        "job_description_text."
+    )
 
 
 # ==========================================================
@@ -19,14 +52,11 @@ def route_after_match(state: JobAgentState) -> str:
 
     match_score = state.get("match_score", 0)
 
-    print("\n========== ROUTING AFTER MATCH ==========")
-    print(f"Match Score: {match_score}")
-
     if match_score < 70:
-        print("Route: tailor_resume")
+        logger.debug("Route: tailor_resume (score {})", match_score)
         return "tailor_resume"
 
-    print("Route: generate_cover_letter")
+    logger.debug("Route: generate_cover_letter (score {})", match_score)
     return "generate_cover_letter"
 
 
@@ -52,35 +82,15 @@ def route_after_tailoring(
         0,
     )
 
-    max_retries = 2
-
-    print("\n========== ROUTING AFTER TAILORING ==========")
-    print(f"Validated: {validated}")
-    print(f"Retry Count: {retry_count}")
-
-    # ---------------------------------
-    # Valid output
-    # ---------------------------------
-
     if validated:
-        print("Route: generate_cover_letter")
+        logger.debug("Route: generate_cover_letter (tailoring validated)")
         return "generate_cover_letter"
 
-    # ---------------------------------
-    # Retry
-    # ---------------------------------
-
-    if retry_count < max_retries:
-        print("Route: retry_tailor_resume")
+    if retry_count < MAX_RETRIES:
+        logger.debug("Route: retry_tailor_resume (retry {})", retry_count)
         return "retry_tailor_resume"
 
-    # ---------------------------------
-    # Maximum retries reached
-    # ---------------------------------
-
-    print("Maximum tailor retries reached.")
-    print("Route: generate_cover_letter")
-
+    logger.warning("Maximum tailor retries reached. Continuing to cover letter.")
     return "generate_cover_letter"
 
 
@@ -106,87 +116,13 @@ def route_after_cover_letter(
         0,
     )
 
-    max_retries = 2
-
-    print("\n========== ROUTING AFTER COVER LETTER ==========")
-    print(f"Validated: {validated}")
-    print(f"Retry Count: {retry_count}")
-
-    # ---------------------------------
-    # Valid output
-    # ---------------------------------
-
     if validated:
-        print("Route: END")
+        logger.debug("Route: END (cover letter validated)")
         return "end"
 
-    # ---------------------------------
-    # Retry
-    # ---------------------------------
-
-    if retry_count < max_retries:
-        print("Route: retry_cover_letter")
+    if retry_count < MAX_RETRIES:
+        logger.debug("Route: retry_cover_letter (retry {})", retry_count)
         return "retry_cover_letter"
 
-    # ---------------------------------
-    # Maximum retries reached
-    # ---------------------------------
-
-    print("Maximum cover-letter retries reached.")
-    print("Route: END")
-
+    logger.warning("Maximum cover-letter retries reached. Finishing.")
     return "end"
-
-
-
-
-
-def route_after_resume(
-    state: JobAgentState,
-) -> str:
-    """
-    Decide how the job description should
-    enter the agent.
-    """
-
-    print(
-        "\n========== ROUTING JOB INPUT =========="
-    )
-
-    job_url = state.get(
-        "job_url"
-    )
-
-    job_description_text = state.get(
-        "job_description_text"
-    )
-
-    if job_url:
-
-        print(
-            f"Job URL detected: {job_url}"
-        )
-
-        print(
-            "Route: extract_job_page"
-        )
-
-        return "extract_job_page"
-
-    if job_description_text:
-
-        print(
-            "Manual job description detected."
-        )
-
-        print(
-            "Route: parse_job"
-        )
-
-        return "parse_job"
-
-    raise ValueError(
-        "No job input provided. "
-        "Provide either job_url or "
-        "job_description_text."
-    )
