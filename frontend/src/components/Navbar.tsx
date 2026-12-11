@@ -81,11 +81,11 @@ export const Navbar: React.FC<NavbarProps> = ({ setActiveTab }) => {
                 Sign in
               </Link>
               <Link
-                href="/signup"
-                className="rounded-full bg-ink hover:bg-emerald-700 text-canvas text-[13px] font-medium px-4 py-2 transition-colors flex items-center space-x-1.5"
+                href="/analyze"
+                className="group rounded-full bg-ink hover:bg-emerald-700 text-canvas text-[13px] font-medium px-4 py-2 transition-colors flex items-center space-x-1.5"
               >
-                <span>Get started</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Analyze a job</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </>
           )}
@@ -135,13 +135,13 @@ export const Navbar: React.FC<NavbarProps> = ({ setActiveTab }) => {
                 href="/signin"
                 className="block px-3 py-2.5 text-[14px] text-ink hover:bg-surface-2 rounded-md font-semibold transition-colors"
               >
-                Sign In
+                Sign in
               </Link>
               <Link
-                href="/signup"
-                className="block px-3 py-2.5 text-[14px] text-[#2A2420] bg-lime-400 border border-line rounded-md font-semibold transition-colors"
+                href="/analyze"
+                className="block px-3 py-2.5 text-[14px] text-canvas bg-ink rounded-md font-semibold transition-colors"
               >
-                Sign Up Free
+                Analyze a job
               </Link>
             </>
           )}

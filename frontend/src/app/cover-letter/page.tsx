@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CoverLetterView } from '@/components/CoverLetterView';
 import { getApplicationResult } from '@/lib/application-result';
@@ -10,21 +10,16 @@ import { Loader2 } from 'lucide-react';
 
 export default function CoverLetterPage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isLoading } = useAuth();
   const [data] = useState<JobAgentResponse | null>(() => getApplicationResult());
 
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/signin');
-    }
-  }, [isAuthenticated, isLoading, router]);
-
-  if (isLoading || !isAuthenticated) {
+  // Wait for auth to settle so the first client render matches the server render.
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center">
-        <div className="flex items-center space-x-3 text-emerald-500 font-semibold text-sm">
+        <div className="flex items-center space-x-3 text-muted text-sm">
           <Loader2 className="w-5 h-5 animate-spin" />
-          <span>Authenticating...</span>
+          <span>Loading…</span>
         </div>
       </div>
     );

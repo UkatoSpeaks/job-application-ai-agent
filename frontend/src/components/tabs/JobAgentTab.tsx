@@ -113,7 +113,7 @@ export const JobAgentTab: React.FC = () => {
             className={`w-full py-3.5 px-6 rounded-xl font-semibold text-sm flex items-center justify-center space-x-2 transition-all duration-300 shadow-brutal-md ${
               loading
                 ? 'bg-surface-2 text-muted cursor-not-allowed border border-line'
-                : 'bg-gradient-to-r from-purple-600 to-emerald-600 hover:from-purple-500 hover:to-emerald-500 text-white hover:-translate-y-0.5'
+                : 'bg-ink hover:bg-emerald-700 text-canvas hover:-translate-y-0.5'
             }`}
           >
             {loading ? (

@@ -11,20 +11,12 @@ import { Loader2 } from 'lucide-react';
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { user, token, isAuthenticated, isLoading } = useAuth();
+  const { token, isAuthenticated, isLoading } = useAuth();
   const [data, setData] = useState<JobAgentResponse | null>(null);
   const [isFetchingData, setIsFetchingData] = useState<boolean>(true);
 
-  // Protected Route logic: Redirect unauthenticated users to Sign In page
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/signin');
-    }
-  }, [isAuthenticated, isLoading, router]);
-
   useEffect(() => {
     const loadDashboardData = async () => {
-      if (!isAuthenticated) return;
       setIsFetchingData(true);
 
       // Check session storage first for instant rendering
@@ -34,7 +26,11 @@ export default function DashboardPage() {
         setIsFetchingData(false);
       }
 
-      // Fetch latest user analysis from database backend
+      // Guests only have this tab's result; signed-in users also get their latest saved analysis.
+      if (!isAuthenticated) {
+        setIsFetchingData(false);
+        return;
+      }
       try {
         const latestFromDb = await getLatestJobAnalysisApi(token || undefined);
         if (latestFromDb) {
@@ -50,18 +46,19 @@ export default function DashboardPage() {
       }
     };
 
-    if (isAuthenticated) {
+    if (!isLoading) {
       loadDashboardData();
     }
-  }, [isAuthenticated, token]);
+  }, [isAuthenticated, isLoading, token]);
 
 
-  if (isLoading || !isAuthenticated) {
+  // Wait for auth to settle so the first client render matches the server render.
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center">
-        <div className="flex items-center space-x-3 text-emerald-500 font-semibold text-sm">
+        <div className="flex items-center space-x-3 text-muted text-sm">
           <Loader2 className="w-5 h-5 animate-spin" />
-          <span>Authenticating...</span>
+          <span>Loading…</span>
         </div>
       </div>
     );

@@ -27,7 +27,8 @@ import { HistoryItem } from '@/types';
 
 export const ApplicationHistoryView: React.FC = () => {
   const router = useRouter();
-  const { token } = useAuth();
+  const { token, isAuthenticated, isLoading } = useAuth();
+  const isGuest = !isLoading && !isAuthenticated;
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<'all' | 'strong' | 'moderate' | 'low'>('all');
   const [historyItems, setHistoryItems] = useState<HistoryItem[]>([]);
@@ -276,15 +277,24 @@ export const ApplicationHistoryView: React.FC = () => {
             </div>
 
             <div className="space-y-1 max-w-sm mx-auto">
-              <h3 className="text-lg font-medium text-ink">No applications found</h3>
+              <h3 className="text-lg font-medium text-ink">
+                {isGuest ? 'Sign in to keep your history' : 'No applications found'}
+              </h3>
               <p className="text-xs text-muted font-normal leading-relaxed">
-                {searchQuery || filterCategory !== 'all'
-                  ? 'No items matched your search query or selected filter.'
-                  : 'Analyze your first job posting and your applications will appear here.'}
+                {isGuest
+                  ? 'You can analyze jobs without an account. Sign in and every analysis is saved here so you can come back to it.'
+                  : searchQuery || filterCategory !== 'all'
+                    ? 'No items matched your search query or selected filter.'
+                    : 'Analyze your first job posting and your applications will appear here.'}
               </p>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 flex items-center justify-center gap-5">
+              {isGuest && (
+                <Link href="/signin" className="text-xs font-semibold text-ink underline underline-offset-4 decoration-line hover:decoration-ink">
+                  Sign in
+                </Link>
+              )}
               <Link
                 href="/analyze"
                 className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-ink hover:bg-emerald-700 text-canvas font-semibold text-xs shadow-brutal-sm transition-all"
