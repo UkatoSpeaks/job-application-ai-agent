@@ -1,6 +1,8 @@
 import asyncio
 import sys
 
+from loguru import logger
+
 from app.schemas.job_page import JobPage
 from app.services.browser.playwright_client import (
     PlaywrightClient,
@@ -19,7 +21,7 @@ class JobPageExtractor:
                 loop = asyncio.get_running_loop()
                 proactor_cls = getattr(asyncio, "ProactorEventLoop", None)
                 if proactor_cls and not isinstance(loop, proactor_cls):
-                    print("Selector loop detected on Windows. Offloading Playwright to Proactor thread...")
+                    logger.debug("Selector loop detected on Windows. Offloading Playwright to Proactor thread.")
                     return await asyncio.to_thread(cls._extract_in_proactor_thread, url)
             except RuntimeError:
                 pass
@@ -45,10 +47,7 @@ class JobPageExtractor:
         url: str,
     ) -> JobPage:
 
-        print("\n========================================")
-        print("EXTRACTING JOB PAGE")
-        print("========================================")
-        print(f"URL: {url}")
+        logger.info("Extracting job page: {}", url)
 
         client = PlaywrightClient()
 
@@ -89,7 +88,7 @@ class JobPageExtractor:
 
             except Exception:
 
-                print(
+                logger.warning(
                     "Network idle timeout reached. "
                     "Continuing with current page."
                 )
@@ -102,13 +101,8 @@ class JobPageExtractor:
 
             current_url = page.url
 
-            print(
-                f"Page title: {page_title}"
-            )
-
-            print(
-                f"Current URL: {current_url}"
-            )
+            logger.debug("Page title: {}", page_title)
+            logger.debug("Current URL: {}", current_url)
 
             # ---------------------------------
             # Extract visible text
@@ -168,10 +162,7 @@ class JobPageExtractor:
             # Success
             # ---------------------------------
 
-            print(
-                f"Extracted characters: "
-                f"{len(page_text)}"
-            )
+            logger.info("Extracted {} characters", len(page_text))
 
             return JobPage(
                 url=url,
@@ -182,4 +173,4 @@ class JobPageExtractor:
 
         finally:
 
-            await client.close()
+            await client.close()

@@ -1,3 +1,4 @@
+from loguru import logger
 from playwright.async_api import (
     async_playwright,
     Browser,
@@ -12,8 +13,6 @@ class PlaywrightClient:
         self.browser: Browser | None = None
 
     async def start(self) -> Browser:
-
-        print("\n========== STARTING PLAYWRIGHT ==========")
 
         self.playwright = (
             await async_playwright().start()
@@ -33,13 +32,11 @@ class PlaywrightClient:
                 "Run `playwright install chromium` in the backend environment."
             ) from e
 
-        print("Browser started.")
+        logger.debug("Playwright browser started.")
 
         return self.browser
 
     async def close(self):
-
-        print("\n========== CLOSING PLAYWRIGHT ==========")
 
         if self.browser is not None:
             await self.browser.close()
@@ -49,4 +46,4 @@ class PlaywrightClient:
             await self.playwright.stop()
             self.playwright = None
 
-        print("Playwright closed.")
+        logger.debug("Playwright closed.")

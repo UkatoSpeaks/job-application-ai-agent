@@ -1,3 +1,5 @@
+from loguru import logger
+
 from app.schemas.job_description import JobDescription
 from app.schemas.job_page import JobPage
 
@@ -14,19 +16,15 @@ class JobPageParser:
         job_page: JobPage,
     ) -> JobDescription:
 
-        print("\n========================================")
-        print("PARSING EXTRACTED JOB PAGE")
-        print("========================================")
-
         if not job_page.job_description.strip():
 
             raise ValueError(
                 "Job page contains no description text."
             )
 
-        print(
-            f"Raw text length: "
-            f"{len(job_page.job_description)}"
+        logger.info(
+            "Parsing job page ({} characters)",
+            len(job_page.job_description),
         )
 
         job = JobDescriptionLLMParser.parse(
@@ -46,22 +44,11 @@ class JobPageParser:
                 "Try a direct link to a live job posting."
             )
 
-        print("\n========== STRUCTURED JOB ==========")
-
-        print(
-            f"Title: {job.title}"
-        )
-
-        print(
-            f"Company: {job.company}"
-        )
-
-        print(
-            f"Location: {job.location}"
-        )
-
-        print(
-            "===================================="
+        logger.info(
+            "Structured job: {} | {} | {}",
+            job.title,
+            job.company,
+            job.location,
         )
 
         return job
