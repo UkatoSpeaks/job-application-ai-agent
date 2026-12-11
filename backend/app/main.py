@@ -6,9 +6,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router
 from app.core.config import settings
+from app.core.logging import setup_logging
 from app.db.base import Base
 from app.db.session import engine
 import app.models  # Register models with Base
+
+setup_logging()
 
 Base.metadata.create_all(bind=engine)
 
