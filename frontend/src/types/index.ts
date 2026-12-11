@@ -136,6 +136,20 @@ export interface JobAgentResponse {
     tailored_resume?: ResumeValidationIssue;
     cover_letter?: ResumeValidationIssue;
   };
+  /** How the agent ran, one event per finished node. Missing on older saved analyses. */
+  trace?: TraceEvent[];
+}
+
+/**
+ * One agent progress event. "started" is only streamed live; saved traces
+ * hold the finished events (done / retry / error).
+ */
+export interface TraceEvent {
+  node: string;
+  status: 'started' | 'done' | 'retry' | 'error';
+  message: string;
+  duration_ms: number;
+  data: Record<string, unknown> | null;
 }
 
 export interface CoverLetterDetails {

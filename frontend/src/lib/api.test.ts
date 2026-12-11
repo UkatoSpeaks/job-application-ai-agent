@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { getErrorMessage, uploadResume } from './api';
+import { getErrorMessage, parseSSE, streamJobAgentPipeline, uploadResume } from './api';
 
 describe('getErrorMessage', () => {
   it('returns the message from an Error instance', () => {
@@ -100,5 +100,107 @@ describe('uploadResume response normalization', () => {
 
     const file = new File(['dummy'], 'resume.txt', { type: 'text/plain' });
     await expect(uploadResume(file)).rejects.toThrow('Unsupported file type');
+  });
+});
+
+describe('parseSSE', () => {
+  it('keeps an event split across chunks until it is complete', () => {
+    const first = parseSSE('event: trace\ndata: {"node":"pa');
+    expect(first.messages).toEqual([]);
+
+    const second = parseSSE(first.rest + 'rse_resume"}\n\n');
+    expect(second.messages).toEqual([{ event: 'trace', data: '{"node":"parse_resume"}' }]);
+    expect(second.rest).toBe('');
+  });
+
+  it('parses several events in one chunk and keeps the partial tail', () => {
+    const { messages, rest } = parseSSE('event: trace\ndata: 1\n\nevent: result\ndata: 2\n\nevent: tr');
+    expect(messages).toEqual([
+      { event: 'trace', data: '1' },
+      { event: 'result', data: '2' },
+    ]);
+    expect(rest).toBe('event: tr');
+  });
+
+  it('ignores ping comments', () => {
+    const { messages } = parseSSE(': ping\n\nevent: trace\ndata: 1\n\n: ping\n\n');
+    expect(messages).toEqual([{ event: 'trace', data: '1' }]);
+  });
+
+  it('parses a final event without a trailing blank line at end of stream', () => {
+    expect(parseSSE('event: result\ndata: {}').messages).toEqual([]);
+    expect(parseSSE('event: result\ndata: {}', true).messages).toEqual([{ event: 'result', data: '{}' }]);
+  });
+
+  it('handles CRLF line endings', () => {
+    expect(parseSSE('event: trace\r\ndata: 1\r\n\r\n').messages).toEqual([{ event: 'trace', data: '1' }]);
+  });
+});
+
+describe('streamJobAgentPipeline', () => {
+  const originalFetch = global.fetch;
+  const file = new File(['%PDF'], 'resume.pdf', { type: 'application/pdf' });
+
+  const streamOf = (...chunks: string[]) =>
+    new ReadableStream<Uint8Array>({
+      start(controller) {
+        chunks.forEach((chunk) => controller.enqueue(new TextEncoder().encode(chunk)));
+        controller.close();
+      },
+    });
+
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', { getItem: () => null });
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    vi.unstubAllGlobals();
+  });
+
+  it('reports trace events and resolves with the result', async () => {
+    global.fetch = vi.fn().mockResolvedValue(
+      new Response(
+        streamOf(
+          'event: trace\ndata: {"node":"parse_resume","status":"started"}\n\n: ping\n\nevent: tr',
+          'ace\ndata: {"node":"parse_resume","status":"done"}\n\nevent: result\ndata: {"success":true}'
+        ),
+        { status: 200 }
+      )
+    );
+    const onEvent = vi.fn();
+
+    await expect(streamJobAgentPipeline(file, 'https://jobs.example.com/1', onEvent)).resolves.toEqual({ success: true });
+    expect(onEvent.mock.calls.map(([e]) => e.status)).toEqual(['started', 'done']);
+  });
+
+  it('throws the message from an error event', async () => {
+    global.fetch = vi.fn().mockResolvedValue(
+      new Response(streamOf('event: error\ndata: {"message":"Job page is empty","status":400}\n\n'), { status: 200 })
+    );
+    await expect(streamJobAgentPipeline(file, 'https://jobs.example.com/1', vi.fn())).rejects.toThrow('Job page is empty');
+  });
+
+  it('throws a 400 validation error without falling back', async () => {
+    global.fetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ detail: 'Invalid job URL.' }), { status: 400 })
+    );
+    await expect(streamJobAgentPipeline(file, 'https://jobs.example.com/1', vi.fn())).rejects.toThrow('Invalid job URL.');
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to /analyze when the stream endpoint is missing or the request fails', async () => {
+    for (const first of [
+      () => Promise.resolve(new Response('Not Found', { status: 404 })),
+      () => Promise.reject(new TypeError('Failed to fetch')),
+    ]) {
+      global.fetch = vi
+        .fn()
+        .mockImplementationOnce(first)
+        .mockResolvedValueOnce(new Response(JSON.stringify({ success: true }), { status: 200 }));
+
+      await expect(streamJobAgentPipeline(file, 'https://jobs.example.com/1', vi.fn())).resolves.toEqual({ success: true });
+      expect(vi.mocked(global.fetch).mock.calls[1][0]).toMatch(/\/job-agent\/analyze$/);
+    }
   });
 });

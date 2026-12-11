@@ -11,6 +11,7 @@ import {
   Education,
   Project,
   HistoryItem,
+  TraceEvent,
 } from '@/types';
 
 const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -301,6 +302,113 @@ export async function runJobAgentPipeline(file: File, jobUrl: string): Promise<J
     { method: 'POST', headers: authHeaders(getStoredToken()), body: formData },
     'Failed to analyze job URL'
   );
+}
+
+export interface SSEMessage {
+  event: string;
+  data: string;
+}
+
+/**
+ * Split buffered Server-Sent Events text into complete messages.
+ * Returns the unfinished tail in `rest` to prepend to the next chunk;
+ * pass `final` at end of stream to also parse a message without a trailing blank line.
+ * Comment lines (": ping") are skipped.
+ */
+export function parseSSE(buffer: string, final = false): { messages: SSEMessage[]; rest: string } {
+  const blocks = buffer.replace(/\r\n?/g, '\n').split('\n\n');
+  const rest = final ? '' : blocks.pop() ?? '';
+  const messages: SSEMessage[] = [];
+
+  for (const block of blocks) {
+    let event = 'message';
+    const data: string[] = [];
+    for (const line of block.split('\n')) {
+      if (!line || line.startsWith(':')) continue;
+      const colon = line.indexOf(':');
+      const field = colon === -1 ? line : line.slice(0, colon);
+      const value = colon === -1 ? '' : line.slice(colon + 1).replace(/^ /, '');
+      if (field === 'event') event = value;
+      else if (field === 'data') data.push(value);
+    }
+    if (data.length) messages.push({ event, data: data.join('\n') });
+  }
+
+  return { messages, rest };
+}
+
+/**
+ * Run the job agent with live progress: calls onEvent for each trace event
+ * and resolves with the same body as runJobAgentPipeline.
+ * Falls back to runJobAgentPipeline when the stream endpoint is missing (404)
+ * or the request fails before any event arrives; a 400 is thrown as usual.
+ */
+export async function streamJobAgentPipeline(
+  file: File,
+  jobUrl: string,
+  onEvent: (event: TraceEvent) => void
+): Promise<JobAgentResponse> {
+  const fallbackMessage = 'Failed to analyze job URL';
+  const formData = new FormData();
+  formData.append('resume', file);
+  formData.append('job_url', jobUrl);
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/job-agent/analyze/stream`, {
+      method: 'POST',
+      headers: authHeaders(getStoredToken()),
+      body: formData,
+    });
+  } catch {
+    return runJobAgentPipeline(file, jobUrl);
+  }
+
+  if (response.status === 404 || (response.ok && !response.body)) {
+    return runJobAgentPipeline(file, jobUrl);
+  }
+
+  if (!response.ok) {
+    const errorData: ApiErrorBody = await response.json().catch(() => ({ detail: fallbackMessage }));
+    throw new Error(errorData.detail || fallbackMessage);
+  }
+
+  const reader = response.body!.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let gotEvent = false;
+
+  while (true) {
+    let chunk: ReadableStreamReadResult<Uint8Array>;
+    try {
+      chunk = await reader.read();
+    } catch (err) {
+      if (!gotEvent) return runJobAgentPipeline(file, jobUrl);
+      throw err;
+    }
+
+    buffer += decoder.decode(chunk.value, { stream: !chunk.done });
+    const { messages, rest } = parseSSE(buffer, chunk.done);
+    buffer = rest;
+
+    for (const message of messages) {
+      gotEvent = true;
+      if (message.event === 'trace') {
+        onEvent(JSON.parse(message.data) as TraceEvent);
+      } else if (message.event === 'result') {
+        reader.cancel().catch(() => {});
+        return JSON.parse(message.data) as JobAgentResponse;
+      } else if (message.event === 'error') {
+        const { message: detail } = JSON.parse(message.data) as { message?: string };
+        reader.cancel().catch(() => {});
+        throw new Error(detail || fallbackMessage);
+      }
+    }
+
+    if (chunk.done) break;
+  }
+
+  throw new Error('The analysis ended without a result. Please try again.');
 }
 
 /**
