@@ -1,5 +1,6 @@
 import json
 
+from loguru import logger
 from pydantic import ValidationError
 
 from langchain_core.prompts import ChatPromptTemplate
@@ -34,14 +35,10 @@ class CoverLetterGenerator:
         validation_feedback: str = "",
     ) -> CoverLetterResponse:
 
-        print("\n========================================")
-        print("GENERATING COVER LETTER")
-        print("========================================")
-        print(f"Tone: {tone}")
+        logger.info("Generating cover letter (tone: {})", tone)
 
         if validation_feedback:
-            print("\nPrevious validation feedback:")
-            print(validation_feedback)
+            logger.debug("Previous validation feedback:\n{}", validation_feedback)
 
         llm = ChatGroq(
             api_key=settings.GROQ_API_KEY,
@@ -62,13 +59,11 @@ class CoverLetterGenerator:
 
         try:
 
-            print("\nInvoking Groq...\n")
+            logger.debug("Cover letter prompt: {}", messages)
 
             response = llm.invoke(messages)
 
-            print("========== RAW RESPONSE ==========")
-            print(response.content)
-            print("==================================\n")
+            logger.debug("Cover letter raw response: {}", response.content)
 
             content = response.content.strip()
 
@@ -95,15 +90,6 @@ class CoverLetterGenerator:
 
             data = json.loads(content)
 
-            print("========== PARSED JSON ==========")
-            print(
-                json.dumps(
-                    data,
-                    indent=2,
-                )
-            )
-            print("=================================\n")
-
             # ---------------------------------
             # Validate Pydantic schema
             # ---------------------------------
@@ -112,44 +98,26 @@ class CoverLetterGenerator:
                 data
             )
 
-            print("========== SUCCESS ==========")
-            print(result)
-            print("=============================\n")
-
             return result
 
         except json.JSONDecodeError as e:
 
-            print("\n========== JSON ERROR ==========")
-            print(e)
-            print("\nRaw content:")
-            print(content)
-            print("===============================\n")
+            logger.warning("Cover letter returned invalid JSON: {}\n{}", e, content)
 
             raise
 
         except ValidationError as e:
 
-            print("\n======= VALIDATION ERROR =======")
-            print(e)
-
-            if "data" in locals():
-                print(
-                    json.dumps(
-                        data,
-                        indent=2,
-                    )
-                )
-
-            print("===============================\n")
+            logger.warning(
+                "Cover letter output failed validation: {}\nReturned JSON: {}",
+                e,
+                json.dumps(data, indent=2) if "data" in locals() else None,
+            )
 
             raise
 
         except Exception as e:
 
-            print("\n========== LLM ERROR ==========")
-            print(type(e))
-            print(e)
-            print("===============================\n")
+            logger.error("Cover letter LLM error: {}: {}", type(e).__name__, e)
 
             raise

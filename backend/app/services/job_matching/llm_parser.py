@@ -1,5 +1,6 @@
 import json
 
+from loguru import logger
 from pydantic import ValidationError
 
 from langchain_core.prompts import ChatPromptTemplate
@@ -29,12 +30,11 @@ class JobDescriptionLLMParser:
         job_description: str,
     ) -> JobDescription:
 
-        print("\n===================================")
-        print("ENTERED LLM PARSER")
-        print("===================================")
-
-        print("API KEY EXISTS :", bool(settings.GROQ_API_KEY))
-        print("MODEL :", settings.MODEL_NAME)
+        logger.debug(
+            "Job LLM parser: model={}, api_key_set={}",
+            settings.MODEL_NAME,
+            bool(settings.GROQ_API_KEY),
+        )
 
         if not settings.GROQ_API_KEY:
             raise ValueError(
@@ -57,15 +57,11 @@ class JobDescriptionLLMParser:
 
         try:
 
-            print("\nCalling Groq...\n")
+            logger.info("Calling Groq to parse job description")
 
             response = llm.invoke(messages)
 
-            print("\nRAW RESPONSE")
-            print(response)
-
-            print("\nCONTENT")
-            print(response.content)
+            logger.debug("Groq raw response: {}", response)
 
             content = response.content.strip()
 
@@ -82,38 +78,27 @@ class JobDescriptionLLMParser:
                     .strip()
                 )
 
-            print("\nCLEAN JSON")
-            print(content)
-
             data = json.loads(content)
-
-            print("\nDICT")
-            print(data)
 
             job = JobDescription.model_validate(
                 data
             )
 
-            print("\nVALIDATED")
-            print(job)
+            logger.debug("Parsed job description: {}", job)
 
             return job
 
         except json.JSONDecodeError as e:
 
-            print("\nJSON ERROR")
-            print(e)
+            logger.warning("Job parser returned invalid JSON: {}\n{}", e, content)
             raise
 
         except ValidationError as e:
 
-            print("\nVALIDATION ERROR")
-            print(e)
+            logger.warning("Job parser output failed validation: {}", e)
             raise
 
         except Exception as e:
 
-            print("\nLLM ERROR")
-            print(type(e))
-            print(e)
+            logger.error("Job parser LLM error: {}: {}", type(e).__name__, e)
             raise
