@@ -35,7 +35,17 @@ class SectionParser:
             "professional experience",
             "employment history",
             "employment",
+            "internship",
             "internships",
+            "internship experience",
+            "internship & work experience",
+            "work history",
+            "relevant experience",
+            "industry experience",
+            "career history",
+            "experience & internships",
+            "internships & experience",
+            "work experience & internships",
         ],
 
         "Projects": [
@@ -68,10 +78,19 @@ class SectionParser:
         line = line.strip()
 
         line = re.sub(r"[-_=]{2,}", "", line)
+
+        # Letter-spaced headings from PDFs: "W O R K  H I S T O R Y"
+        if re.fullmatch(r"\w(?: {1,3}\w)+", line) and all(
+            len(tok) == 1 for tok in line.split()
+        ):
+            line = " ".join(w.replace(" ", "") for w in re.split(r" {2,}", line))
+
+        # Icons, bullets, colons and other symbols around the heading
+        line = re.sub(r"^\W+|\W+$", "", line)
         line = re.sub(r"\s+", " ", line)
+        line = re.sub(r" and ", " & ", line, flags=re.IGNORECASE)
 
-        line = line.rstrip(":|-")
-
+        # Only exact alias matches count, so ordinary sentences never become headings
         return line.lower()
 
     @classmethod
