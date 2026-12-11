@@ -1,5 +1,7 @@
 import re
 
+from loguru import logger
+
 from app.schemas.resume import Experience
 from app.services.resume.constants import TECH_STACK
 
@@ -47,10 +49,7 @@ class ExperienceParser:
 
             lines.append(line)
 
-        print("\n===== EXPERIENCE LINES =====")
-        for i, line in enumerate(lines):
-            print(i, repr(line))
-        print("============================\n")
+        logger.debug("Experience lines: {}", lines)
 
         experiences = []
 
@@ -117,9 +116,6 @@ class ExperienceParser:
 
             experiences.append(exp)
 
-        print("\n===== PARSED EXPERIENCES =====")
-        for exp in experiences:
-            print(exp.model_dump())
-        print("==============================\n")
+        logger.debug("Parsed experiences: {}", [exp.model_dump() for exp in experiences])
 
         return experiences
