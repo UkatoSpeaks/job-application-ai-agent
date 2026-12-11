@@ -41,3 +41,43 @@ class JobApplicationPipeline:
 
             "result": result,
         }
+
+    @classmethod
+    async def stream(
+        cls,
+        resume_text: str,
+        job_url: str,
+    ):
+        """
+        Run the graph like run(), yielding ("trace", event) for each live
+        trace event, then ("result", same dict run() returns).
+        """
+
+        logger.info("Starting streamed job application pipeline for {}", job_url)
+
+        final_state = None
+
+        async for mode, chunk in job_agent_graph.astream(
+            {
+                "resume_text": resume_text,
+                "job_url": job_url,
+            },
+            stream_mode=["custom", "values"],
+        ):
+            if mode == "custom":
+                yield "trace", chunk
+            else:
+                final_state = chunk
+
+        logger.info(
+            "Streamed job application pipeline complete ({} trace events)",
+            len(final_state.get("trace", [])),
+        )
+
+        yield "result", {
+            "job_page": final_state["job_page"],
+
+            "job": final_state["job_description"],
+
+            "result": final_state,
+        }
