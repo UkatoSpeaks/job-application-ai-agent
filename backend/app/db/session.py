@@ -1,3 +1,4 @@
+from loguru import logger
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app.core.config import settings
@@ -16,7 +17,7 @@ def get_engine():
                 pass
             return engine
         except Exception as e:
-            print(f"Warning: PostgreSQL connection failed ({e}). Falling back to local SQLite database.")
+            logger.warning("PostgreSQL connection failed ({}). Falling back to local SQLite database.", e)
             sqlite_url = "sqlite:///./app.db"
             return create_engine(sqlite_url, connect_args={"check_same_thread": False})
     else:

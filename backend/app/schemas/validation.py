@@ -15,7 +15,3 @@ class ValidationResult(BaseModel):
     warnings: list[ValidationIssue] = Field(default_factory=list)
     info: list[ValidationIssue] = Field(default_factory=list)
 
-
-print("========== VALIDATION MODEL ==========")
-print(ValidationIssue.model_fields)
-print("======================================")
