@@ -17,14 +17,14 @@ import {
   Search,
   Target,
   FileCode,
-  BarChart3,
   Globe,
   Briefcase,
   Sparkle,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { runJobAgentPipeline, getErrorMessage } from '@/lib/api';
-import { JobAgentResponse } from '@/types';
+import { streamJobAgentPipeline, getErrorMessage } from '@/lib/api';
+import { JobAgentResponse, TraceEvent } from '@/types';
+import { AgentTimeline } from '@/components/AgentTimeline';
 import { JobAnalysisDashboard } from '@/components/JobAnalysisDashboard';
 import { saveApplicationResult } from '@/lib/application-result';
 
@@ -35,45 +35,30 @@ export function isValidJobUrl(urlString: string): boolean {
     const url = new URL(urlString);
     const validProtocols = ['http:', 'https:'];
     if (!validProtocols.includes(url.protocol)) return false;
-    return url.hostname.includes('.') && url.hostname.length > 3;
+    // localhost: the sample job pages are served by this site, also in local dev.
+    return url.hostname === 'localhost' || (url.hostname.includes('.') && url.hostname.length > 3);
   } catch {
     return false;
   }
 }
 
-// Preset sample jobs for 1-click testing. These point at placeholder
-// example.com URLs (not real company career pages) since they are only
-// meant to illustrate the input format, not to be live, scrapeable postings.
+// Sample job postings (fictional companies) served from public/sample-jobs/.
+// The backend opens the URL itself, so it is built from this site's origin: the
+// public site origin when deployed; on localhost the backend needs ALLOW_PRIVATE_JOB_URLS=true.
 const SAMPLE_JOBS = [
   {
-    company: 'Nimbus Cloud',
-    title: 'Senior Frontend Engineer',
-    url: 'https://example.com/careers/senior-frontend-engineer',
-    badge: 'Sample',
-    icon: '',
+    company: 'Lanternfish Health',
+    title: 'AI Engineer',
+    path: '/sample-jobs/ai-engineer.html',
   },
   {
-    company: 'Horizon Payments',
-    title: 'Staff Full Stack Engineer',
-    url: 'https://example.com/careers/staff-full-stack-engineer',
-    badge: 'Sample',
-    icon: '',
-  },
-  {
-    company: 'Northwind AI',
-    title: 'AI Applications Engineer',
-    url: 'https://example.com/careers/ai-applications-engineer',
-    badge: 'Sample',
-    icon: '',
-  },
-  {
-    company: 'Anchor Logistics',
-    title: 'Senior Software Engineer',
-    url: 'https://example.com/careers/senior-software-engineer',
-    badge: 'Sample',
-    icon: '',
+    company: 'Copperleaf Freight',
+    title: 'Backend Engineer (Python)',
+    path: '/sample-jobs/backend-engineer.html',
   },
 ];
+
+const SAMPLE_RESUME_PATH = '/samples/alex-morgan-resume.pdf';
 
 export default function AnalyzeJobPage() {
   const router = useRouter();
@@ -88,10 +73,8 @@ export default function AnalyzeJobPage() {
   // Analysis / Loading states
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [showDashboard, setShowDashboard] = useState(false);
-  const [analysisProgress, setAnalysisProgress] = useState(0);
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [analysisResult, setAnalysisResult] = useState<JobAgentResponse | null>(null);
-  const [logs, setLogs] = useState<string[]>([]);
+  const [traceEvents, setTraceEvents] = useState<TraceEvent[]>([]);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -101,30 +84,23 @@ export default function AnalyzeJobPage() {
   const showUrlError = urlTouched && jobUrl.trim().length > 0 && !urlValid;
   const showUrlSuccess = jobUrl.trim().length > 0 && urlValid;
 
-  // Analysis steps definition
-  const analysisSteps = [
-    { title: 'Parsing PDF Resume', desc: 'Extracting experience, skills & structure from PDF' },
-    { title: 'Reading Job Posting', desc: 'Fetching requirements & title from target URL' },
-    { title: 'Calculating Match Score', desc: 'Comparing skills, ATS keywords & semantic overlap' },
-    { title: 'Optimizing Resume Bullets', desc: 'Tailoring experience descriptions for target role' },
-    { title: 'Generating Cover Letter', desc: 'Drafting personalized application letter' },
-  ];
-
   // Quick fill preset sample job
   const handleSelectSampleJob = (sample: typeof SAMPLE_JOBS[0]) => {
-    setJobUrl(sample.url);
+    setJobUrl(`${window.location.origin}${sample.path}`);
     setUrlTouched(true);
   };
 
-  // Quick fill sample resume
-  const handleUseSampleResume = () => {
+  // Quick fill sample resume (a real PDF, see backend/scripts/make_sample_resume.py)
+  const handleUseSampleResume = async () => {
     setFileError(null);
-    const sampleBlob = new Blob(['Alex Johnson - Senior Frontend Engineer Resume Content'], { type: 'application/pdf' });
-    const sampleFile = new File([sampleBlob], 'Alex_Johnson_Senior_Frontend_Resume.pdf', {
-      type: 'application/pdf',
-      lastModified: Date.now(),
-    });
-    setSelectedFile(sampleFile);
+    try {
+      const response = await fetch(SAMPLE_RESUME_PATH);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
+      setSelectedFile(new File([blob], 'Alex_Morgan_Resume.pdf', { type: 'application/pdf' }));
+    } catch {
+      setFileError('Could not load the sample resume. Please upload your own PDF.');
+    }
   };
 
   // Handle File Selection
@@ -171,58 +147,18 @@ export default function AnalyzeJobPage() {
     setIsAnalyzing(true);
     setShowDashboard(false);
     setAnalysisError(null);
-    setAnalysisProgress(5);
-    setCurrentStepIndex(0);
-    setLogs(['[0.1s] Analysis pipeline initiated...']);
-
-    const logMessages = [
-      '[0.4s] PDF parser active. Detected candidate profile.',
-      '[1.2s] Fetching target job description from URL...',
-      '[2.1s] Extracting key requirements & preferred qualifications...',
-      '[3.0s] Calculating ATS keyword density and skill gap overlap...',
-      '[3.9s] ✍️ Adapting bullet points and crafting tailored summary...',
-      '[4.6s] Drafting role-specific cover letter...',
-      '[5.2s] ✅ Finalizing analysis results package.',
-    ];
-
-    let messageIdx = 0;
-    const stepInterval = setInterval(() => {
-      setAnalysisProgress((prev) => {
-        if (prev >= 92) {
-          clearInterval(stepInterval);
-          return prev;
-        }
-        const next = prev + Math.floor(Math.random() * 8) + 5;
-        const newStep = Math.min(Math.floor((next / 100) * analysisSteps.length), analysisSteps.length - 1);
-        setCurrentStepIndex(newStep);
-
-        if (messageIdx < logMessages.length && Math.random() > 0.3) {
-          setLogs((l) => [...l, logMessages[messageIdx]]);
-          messageIdx++;
-        }
-
-        return next;
-      });
-    }, 400);
+    setTraceEvents([]);
 
     try {
-      const response = await runJobAgentPipeline(selectedFile, jobUrl);
-      clearInterval(stepInterval);
-      setLogs((l) => [...l, '[5.5s] ⚡ Backend API responded successfully!']);
-      setAnalysisProgress(100);
-      setCurrentStepIndex(analysisSteps.length - 1);
+      const response = await streamJobAgentPipeline(selectedFile, jobUrl, (event) =>
+        setTraceEvents((events) => [...events, event])
+      );
       setAnalysisResult(response);
       saveApplicationResult(response);
-
-      setTimeout(() => {
-        setShowDashboard(true);
-      }, 600);
+      setShowDashboard(true);
     } catch (err) {
-      clearInterval(stepInterval);
       setIsAnalyzing(false);
-      setAnalysisProgress(0);
-      setCurrentStepIndex(0);
-      setLogs([]);
+      setTraceEvents([]);
       setAnalysisError(
         getErrorMessage(err, 'We could not analyze this job posting. Please check the URL and try again.')
       );
@@ -232,11 +168,9 @@ export default function AnalyzeJobPage() {
   const resetForm = () => {
     setIsAnalyzing(false);
     setShowDashboard(false);
-    setAnalysisProgress(0);
-    setCurrentStepIndex(0);
     setAnalysisResult(null);
     setAnalysisError(null);
-    setLogs([]);
+    setTraceEvents([]);
   };
 
   const canAnalyze = urlValid && selectedFile !== null && !isAnalyzing;
@@ -367,7 +301,7 @@ export default function AnalyzeJobPage() {
                           type="button"
                           onClick={() => handleSelectSampleJob(sample)}
                           className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center space-x-1.5 cursor-pointer ${
-                            jobUrl === sample.url
+                            jobUrl.endsWith(sample.path)
                               ? 'bg-purple-50 border-purple-300 text-purple-700 font-semibold shadow-xs'
                               : 'bg-canvas hover:bg-surface-2 border-line-soft text-ink'
                           }`}
@@ -393,7 +327,7 @@ export default function AnalyzeJobPage() {
                       className="text-xs font-semibold text-purple-700 hover:text-purple-800 underline flex items-center gap-1 cursor-pointer"
                     >
                       <Sparkle className="w-3.5 h-3.5 text-purple-600" />
-                      <span>Use Demo Resume (Alex_Johnson.pdf)</span>
+                      <span>Use sample resume (Alex Morgan)</span>
                     </button>
                   </div>
 
@@ -547,90 +481,17 @@ export default function AnalyzeJobPage() {
               transition={{ duration: 0.35 }}
               className="max-w-2xl mx-auto py-6 space-y-6"
             >
-              <div className="text-center space-y-3">
-                <div className="relative inline-flex items-center justify-center">
-                  <div className="w-20 h-20 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center shadow-brutal-sm">
-                    </div>
-                </div>
-
-                <div className="space-y-1">
-                  <h2 className="text-xl sm:text-2xl font-medium text-ink tracking-tight">
-                    {analysisProgress < 100 ? 'Analyzing Application Profile...' : 'Analysis Complete!'}
-                  </h2>
-                  <p className="text-xs text-muted">
-                    Running AI match algorithms against target job posting...
-                  </p>
-                </div>
+              <div className="text-center space-y-1">
+                <h2 className="text-xl sm:text-2xl font-medium text-ink tracking-tight">
+                  Analyzing your application
+                </h2>
+                <p className="text-xs text-muted">
+                  Live progress from the agent. Each step appears as it runs.
+                </p>
               </div>
 
-              <div className="bg-surface border border-line-soft rounded-2xl p-6 space-y-5 shadow-brutal-md">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-ink flex items-center gap-2">
-                    <BarChart3 className="w-4 h-4 text-purple-600" />
-                    <span>Pipeline Progress</span>
-                  </span>
-                  <span className="text-purple-700 font-mono text-xs px-2.5 py-0.5 rounded-md bg-purple-50 border border-purple-200">
-                    {analysisProgress}%
-                  </span>
-                </div>
-
-                <div className="w-full bg-surface-2 rounded-full h-2.5 overflow-hidden p-0.5">
-                  <motion.div
-                    className="bg-purple-600 h-full rounded-full"
-                    animate={{ width: `${analysisProgress}%` }}
-                    transition={{ duration: 0.3, ease: 'easeOut' }}
-                  />
-                </div>
-
-                <div className="space-y-2.5 pt-2 border-t border-line-soft">
-                  {analysisSteps.map((step, idx) => {
-                    const isCompleted = idx < currentStepIndex || analysisProgress === 100;
-                    const isCurrent = idx === currentStepIndex && analysisProgress < 100;
-
-                    return (
-                      <div
-                        key={step.title}
-                        className={`flex items-center space-x-3 p-3 rounded-xl transition-all ${
-                          isCurrent
-                            ? 'bg-purple-50 border border-purple-200 text-ink font-semibold'
-                            : isCompleted
-                            ? 'text-ink bg-canvas'
-                            : 'text-muted-2 opacity-60'
-                        }`}
-                      >
-                        <div className="shrink-0">
-                          {isCompleted ? (
-                            <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-white">
-                              <Check className="w-3 h-3 stroke-[3]" />
-                            </div>
-                          ) : isCurrent ? (
-                            <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center">
-                              <span className="w-2 h-2 rounded-full bg-surface animate-ping"></span>
-                            </div>
-                          ) : (
-                            <div className="w-5 h-5 rounded-full border border-line-soft flex items-center justify-center text-muted-2 text-[10px]">
-                              {idx + 1}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-semibold flex items-center justify-between">
-                            <span>{step.title}</span>
-                            {isCurrent && (
-                              <span className="text-[10px] text-purple-700 font-semibold animate-pulse bg-purple-100 px-2 py-0.5 rounded border border-purple-200">
-                                Processing...
-                              </span>
-                            )}
-                          </p>
-                          <p className="text-[11px] text-muted font-normal truncate mt-0.5">
-                            {step.desc}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+              <div className="bg-surface border border-line-soft rounded-2xl p-4 sm:p-6 shadow-brutal-md">
+                <AgentTimeline events={traceEvents} live />
               </div>
             </motion.div>
           )}

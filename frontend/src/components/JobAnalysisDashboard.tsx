@@ -21,6 +21,7 @@ import {
 import { motion } from 'framer-motion';
 import { JobAgentResponse } from '@/types';
 import { EvidenceMap } from '@/components/EvidenceMap';
+import { AgentTimeline } from '@/components/AgentTimeline';
 
 interface JobAnalysisDashboardProps {
   data?: JobAgentResponse | null;
@@ -215,6 +216,19 @@ export const JobAnalysisDashboard: React.FC<JobAnalysisDashboardProps> = ({
                 </>
               )}
             </motion.section>
+
+            {/* Older saved analyses have no trace. */}
+            {data.trace && data.trace.length > 0 && (
+              <details className="group rounded-2xl border border-line-soft bg-surface p-4 sm:p-6 shadow-brutal-xs">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-ink">
+                  <span>How the agent worked</span>
+                  <ChevronDown className="h-4 w-4 text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div className="mt-4">
+                  <AgentTimeline events={data.trace} />
+                </div>
+              </details>
+            )}
 
             <motion.section
               initial={{ opacity: 0, y: 18 }}

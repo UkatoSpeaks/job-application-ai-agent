@@ -10,6 +10,10 @@ describe('isValidJobUrl', () => {
     expect(isValidJobUrl('http://example.com/jobs/1')).toBe(true);
   });
 
+  it('accepts localhost, where the sample job pages are served in local dev', () => {
+    expect(isValidJobUrl('http://localhost:3000/sample-jobs/ai-engineer.html')).toBe(true);
+  });
+
   it('rejects an empty string', () => {
     expect(isValidJobUrl('')).toBe(false);
   });
@@ -31,6 +35,6 @@ describe('isValidJobUrl', () => {
   });
 
   it('rejects a URL with a hostname that has no dot', () => {
-    expect(isValidJobUrl('https://localhost')).toBe(false);
+    expect(isValidJobUrl('https://intranet')).toBe(false);
   });
 });

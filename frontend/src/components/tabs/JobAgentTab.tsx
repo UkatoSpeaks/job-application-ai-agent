@@ -4,8 +4,9 @@ import React, { useState } from 'react';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { FileUpload } from '@/components/ui/FileUpload';
 import { ScoreGauge } from '@/components/ui/ScoreGauge';
-import { runJobAgentPipeline, getErrorMessage } from '@/lib/api';
-import { JobAgentResponse } from '@/types';
+import { streamJobAgentPipeline, getErrorMessage } from '@/lib/api';
+import { JobAgentResponse, TraceEvent } from '@/types';
+import { AgentTimeline } from '@/components/AgentTimeline';
 import { EvidenceMap } from '@/components/EvidenceMap';
 import { Globe, ArrowRight, CheckCircle2, AlertCircle, Copy, Check, Building, MapPin, Briefcase } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -16,6 +17,7 @@ export const JobAgentTab: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<JobAgentResponse | null>(null);
+  const [traceEvents, setTraceEvents] = useState<TraceEvent[]>([]);
   const [copiedCoverLetter, setCopiedCoverLetter] = useState(false);
 
   const handleRunAgent = async (e: React.FormEvent) => {
@@ -32,9 +34,12 @@ export const JobAgentTab: React.FC = () => {
     setLoading(true);
     setError(null);
     setResult(null);
+    setTraceEvents([]);
 
     try {
-      const data = await runJobAgentPipeline(file, jobUrl.trim());
+      const data = await streamJobAgentPipeline(file, jobUrl.trim(), (event) =>
+        setTraceEvents((events) => [...events, event])
+      );
       setResult(data);
     } catch (err) {
       setError(getErrorMessage(err, 'An error occurred while running the AI Job Agent pipeline.'));
@@ -134,18 +139,9 @@ export const JobAgentTab: React.FC = () => {
 
       {/* Loading Stepper */}
       {loading && (
-        <GlassCard className="py-8 text-center space-y-6">
-          <div className="inline-flex p-4 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400">
-            </div>
-          <div className="space-y-2">
-            <h3 className="text-lg font-medium text-white">Autonomous Agent Active</h3>
-            <p className="text-xs text-muted">Scraping job URL, extracting requirements, analyzing match & tailoring materials...</p>
-          </div>
-          <div className="max-w-md mx-auto space-y-2">
-            <div className="h-1.5 w-full bg-surface-2 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-purple-500 to-emerald-400 animate-shimmer w-full"></div>
-            </div>
-          </div>
+        <GlassCard className="space-y-4">
+          <h3 className="text-lg font-medium text-ink">Agent progress</h3>
+          <AgentTimeline events={traceEvents} live />
         </GlassCard>
       )}
 
