@@ -40,6 +40,8 @@ Rules:
 - "met" or "partial" must cite at least one line id in "line_ids".
 - Cite only lines that directly support the claim. Do not cite headings or unrelated lines.
 - Related or adjacent experience counts as "partial", not "met".
+- When a requirement lists alternatives ("or", "such as", "e.g.", a list in parentheses), it is "met" if the resume clearly shows any one of them. Name that one in the reason.
+- Judge the substance, not exact wording. For example, "LLM agent" is shown by agent workflows built with LangGraph or LangChain.
 - "missing" has an empty "line_ids" list.
 - "reason" is one short sentence.
 - Never invent experience. Judge only what the numbered lines say.
