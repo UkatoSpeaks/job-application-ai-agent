@@ -38,6 +38,15 @@
         ],
         "createdAt": "2026-12-02T16:32:28.858Z",
         "reason": "Claude: text-purple-700 renders caramel #7A4226 on cream (purple-* remapped in globals.css @theme); no violet"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "src/components/AnalyzePreview.tsx"
+        ],
+        "createdAt": "2026-12-11T22:49:37.981Z",
+        "reason": "Claude: text-purple-700 renders caramel #7A4226 (purple-* remapped in globals.css @theme), the warm partial-score accent the brief asked for; no violet renders"
       }
     ]
   }

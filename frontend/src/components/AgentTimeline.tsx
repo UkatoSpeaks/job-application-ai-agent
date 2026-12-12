@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Check, Loader2, RotateCw, X } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { TraceEvent } from '@/types';
 
 const NODE_LABELS: Record<string, string> = {
@@ -92,8 +93,8 @@ export function AgentTimeline({ events, live = false }: AgentTimelineProps) {
             aria-valuenow={percent}
           >
             <div
-              className={`h-full rounded-full transition-[width] duration-300 ${failed ? 'bg-red-500' : 'bg-purple-600'}`}
-              style={{ width: `${percent}%` }}
+              className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${failed ? 'bg-red-500' : 'bg-purple-600'}`}
+              style={{ transform: `scaleX(${percent / 100})` }}
             />
           </div>
         </div>
@@ -103,12 +104,15 @@ export function AgentTimeline({ events, live = false }: AgentTimelineProps) {
         {rows.map((row, index) => {
           const style = STATUS_STYLE[row.status];
           return (
-            <li
+            <motion.li
               key={index}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="flex items-start gap-3 rounded-xl border border-line-soft bg-surface p-3"
             >
               <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${style.className}`}>
-                {row.status === 'started' && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                {row.status === 'started' && <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
                 {row.status === 'done' && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                 {row.status === 'retry' && <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />}
                 {row.status === 'error' && <X className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -130,7 +134,7 @@ export function AgentTimeline({ events, live = false }: AgentTimelineProps) {
                   {row.message}
                 </p>
               </div>
-            </li>
+            </motion.li>
           );
         })}
       </ol>
