@@ -1,16 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import { EvidenceMapData, EvidenceVerdict } from '@/types';
+import { useId, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
+import { EvidenceItem, EvidenceMapData, EvidenceVerdict } from '@/types';
+import { EASE } from '@/components/AnalyzePreview';
 
-type Filter = 'all' | EvidenceVerdict;
+const VISIBLE_ROWS = 5;
 
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'met', label: 'Met' },
-  { value: 'partial', label: 'Partial' },
-  { value: 'missing', label: 'Missing' },
-];
+const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600';
 
 const VERDICT_STYLE: Record<EvidenceVerdict, { label: string; className: string }> = {
   met: { label: 'Met', className: 'border-emerald-200 bg-emerald-50 text-emerald-800' },
@@ -18,102 +16,144 @@ const VERDICT_STYLE: Record<EvidenceVerdict, { label: string; className: string 
   missing: { label: 'Missing', className: 'border-red-200 bg-red-50 text-red-700' },
 };
 
-/** Requirement-by-requirement verdicts, each backed by quotes from the user's resume. */
+const rank = (order: string[], value: string) => order.indexOf(value);
+
+/** Requirement-by-requirement verdicts in two groups, each row backed by quotes from the user's resume. */
 export function EvidenceMap({ data }: { data: EvidenceMapData }) {
-  const [filter, setFilter] = useState<Filter>('all');
+  // Array.sort is stable, so ties keep the job's order.
+  const matches = data.items
+    .filter((item) => item.verdict !== 'missing')
+    .sort((a, b) => rank(['met', 'partial'], a.verdict) - rank(['met', 'partial'], b.verdict));
+  const gaps = data.items
+    .filter((item) => item.verdict === 'missing')
+    .sort((a, b) => rank(['required', 'preferred'], a.priority) - rank(['required', 'preferred'], b.priority));
 
-  const isGap = (item: EvidenceMapData['items'][number]) =>
-    item.verdict === 'missing' && item.priority === 'required';
+  return (
+    <div className="space-y-8">
+      <EvidenceSection
+        title="Where you match"
+        items={matches}
+        empty="Nothing in your resume backs these requirements yet."
+      />
+      <EvidenceSection title="Gaps" items={gaps} empty="No gaps: every requirement has evidence in your resume." />
+    </div>
+  );
+}
 
-  // Missing required items first; otherwise keep the job's order (sort is stable).
-  const items = data.items
-    .filter((item) => filter === 'all' || item.verdict === filter)
-    .sort((a, b) => Number(isGap(b)) - Number(isGap(a)));
+function EvidenceSection({ title, items, empty }: { title: string; items: EvidenceItem[]; empty: string }) {
+  const [showAll, setShowAll] = useState(false);
+  const reduce = useReducedMotion();
+  const listId = useId();
+  const shown = showAll ? items : items.slice(0, VISIBLE_ROWS);
+
+  return (
+    <section aria-label={title}>
+      <div className="flex items-baseline justify-between gap-3 border-b border-line-soft pb-2">
+        <h3 className="font-heading text-lg text-ink">{title}</h3>
+        <span className="text-[13px] text-muted">{items.length}</span>
+      </div>
+
+      {items.length === 0 ? (
+        <p className="mt-3 text-[13px] text-muted">{empty}</p>
+      ) : (
+        <ul id={listId} className="divide-y divide-line-soft">
+          <AnimatePresence initial={false}>
+            {shown.map((item) => (
+              <motion.li
+                key={item.requirement}
+                initial={reduce ? false : { height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
+                transition={{ duration: reduce ? 0 : 0.25, ease: EASE }}
+                className="overflow-hidden"
+              >
+                <EvidenceRow item={item} />
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </ul>
+      )}
+
+      {items.length > VISIBLE_ROWS && (
+        <button
+          type="button"
+          onClick={() => setShowAll(!showAll)}
+          aria-expanded={showAll}
+          aria-controls={listId}
+          className={`mt-2 rounded-md px-1 text-[13px] font-medium text-emerald-700 underline-offset-4 hover:underline cursor-pointer ${FOCUS_RING}`}
+        >
+          {showAll ? 'Show fewer' : `Show all ${items.length}`}
+        </button>
+      )}
+    </section>
+  );
+}
+
+function EvidenceRow({ item }: { item: EvidenceItem }) {
+  const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
+  const panelId = useId();
+  const verdict = VERDICT_STYLE[item.verdict];
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-soft pb-4">
-        <div>
-          <p className="text-xs font-semibold text-muted">Evidence map</p>
-          <h2 className="mt-1 text-lg font-medium text-ink">
-            Requirements vs. your resume
-          </h2>
-          <p className="mt-1 text-xs text-muted">
-            {data.counts.met} met · {data.counts.partial} partial · {data.counts.missing} missing
-          </p>
-        </div>
-        <div className="text-right">
-          <span className="font-heading text-3xl font-medium tracking-tight text-ink">{data.score}</span>
-          <span className="ml-1 text-xs font-semibold text-muted-2">/ 100</span>
-        </div>
-      </div>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className={`flex w-full items-start gap-3 rounded-lg px-2 py-2.5 text-left hover:bg-canvas transition-colors cursor-pointer ${FOCUS_RING}`}
+      >
+        <span className="min-w-0 flex-1 text-sm leading-5 text-ink line-clamp-2 break-words">{item.requirement}</span>
+        <span className="flex shrink-0 items-center gap-1.5">
+          <span className="hidden sm:inline rounded-md border border-line-soft bg-surface px-2 py-0.5 text-[11px] font-semibold text-muted">
+            {item.priority === 'required' ? 'Required' : 'Preferred'}
+          </span>
+          <span className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${verdict.className}`}>
+            {verdict.label}
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 text-muted transition-transform ${open ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </span>
+      </button>
 
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter requirements">
-        {FILTERS.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setFilter(value)}
-            aria-pressed={filter === value}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              filter === value
-                ? 'border-ink bg-ink text-canvas'
-                : 'border-line-soft bg-surface text-ink hover:bg-canvas'
-            }`}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={panelId}
+            initial={reduce ? false : { height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.22, ease: EASE }}
+            className="overflow-hidden"
           >
-            {label}
-            {value !== 'all' && <span className="ml-1 opacity-70">{data.counts[value]}</span>}
-          </button>
-        ))}
-      </div>
-
-      <ul className="mt-4 space-y-3">
-        {items.length === 0 && (
-          <li className="text-xs text-muted">No requirements in this group.</li>
-        )}
-        {items.map((item) => (
-          <li
-            key={item.requirement}
-            className="rounded-xl border border-line-soft bg-canvas p-4 space-y-2"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <p className="min-w-0 flex-1 text-sm font-semibold text-ink break-words">
-                {item.requirement}
+            <div className="space-y-2 px-2 pb-3">
+              {/* The priority tag is hidden in the row on small screens. */}
+              <p className="sm:hidden text-[11px] font-semibold text-muted">
+                {item.priority === 'required' ? 'Required' : 'Preferred'}
               </p>
-              <div className="flex shrink-0 items-center gap-1.5">
-                <span className="rounded-md border border-line-soft bg-surface px-2 py-0.5 text-[11px] font-semibold text-muted">
-                  {item.priority === 'required' ? 'Required' : 'Preferred'}
-                </span>
-                <span
-                  className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${VERDICT_STYLE[item.verdict].className}`}
-                >
-                  {VERDICT_STYLE[item.verdict].label}
-                </span>
-              </div>
+              <p className="text-[13px] leading-5 text-muted">
+                {item.reason || (item.verdict === 'missing' ? 'No evidence in your resume.' : '')}
+              </p>
+              {item.evidence.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-semibold text-muted">From your resume</p>
+                  {item.evidence.map((line) => (
+                    <blockquote
+                      key={line.line}
+                      className="border-l-2 border-line pl-3 text-[13px] leading-5 text-ink break-words"
+                    >
+                      {line.text}
+                    </blockquote>
+                  ))}
+                </div>
+              )}
             </div>
-
-            {item.reason && <p className="text-xs leading-5 text-muted">{item.reason}</p>}
-
-            {item.evidence.length > 0 ? (
-              <div className="space-y-1.5">
-                <p className="text-[11px] font-semibold text-muted-2">From your resume</p>
-                {item.evidence.map((line) => (
-                  <blockquote
-                    key={line.line}
-                    className="border-l-2 border-line pl-3 text-xs leading-5 text-ink break-words"
-                  >
-                    {line.text}
-                  </blockquote>
-                ))}
-              </div>
-            ) : (
-              item.verdict === 'missing' && (
-                <p className="text-xs italic text-muted-2">No evidence in your resume.</p>
-              )
-            )}
-          </li>
-        ))}
-      </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

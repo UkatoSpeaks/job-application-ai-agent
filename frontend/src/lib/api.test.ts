@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { getErrorMessage, parseSSE, streamJobAgentPipeline, uploadResume } from './api';
+import { getErrorMessage, parseSSE, SERVER_UNREACHABLE_MESSAGE, streamJobAgentPipeline, uploadResume } from './api';
 
 describe('getErrorMessage', () => {
   it('returns the message from an Error instance', () => {
@@ -12,6 +12,20 @@ describe('getErrorMessage', () => {
 
   it('returns the fallback for an Error with an empty message', () => {
     expect(getErrorMessage(new Error(''), 'fallback')).toBe('fallback');
+  });
+
+  it.each(['Failed to fetch', 'NetworkError when attempting to fetch resource.', 'Load failed', 'fetch failed'])(
+    'maps the fetch network error "%s" to the server-unreachable message',
+    (message) => {
+      expect(getErrorMessage(new TypeError(message), 'fallback')).toBe(SERVER_UNREACHABLE_MESSAGE);
+    }
+  );
+
+  it('keeps other TypeErrors and server messages as they are', () => {
+    expect(getErrorMessage(new TypeError("Cannot read properties of undefined (reading 'x')"), 'fallback')).toBe(
+      "Cannot read properties of undefined (reading 'x')"
+    );
+    expect(getErrorMessage(new Error('Please upload a PDF file.'), 'fallback')).toBe('Please upload a PDF file.');
   });
 
   it('returns the fallback for null/undefined', () => {
@@ -156,6 +170,14 @@ describe('streamJobAgentPipeline', () => {
   afterEach(() => {
     global.fetch = originalFetch;
     vi.unstubAllGlobals();
+  });
+
+  it('shows the server-unreachable message when the stream and the fallback both fail to connect', async () => {
+    global.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+
+    const err = await streamJobAgentPipeline(file, 'https://jobs.example.com/1', vi.fn()).catch((e) => e);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(getErrorMessage(err, 'fallback')).toBe(SERVER_UNREACHABLE_MESSAGE);
   });
 
   it('reports trace events and resolves with the result', async () => {

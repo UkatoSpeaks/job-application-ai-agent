@@ -121,8 +121,15 @@ function normalizeResume(resume: RawResume | null | undefined): ParsedResume | n
   };
 }
 
+export const SERVER_UNREACHABLE_MESSAGE =
+  "Can't reach the ApplyAI server right now. If it was idle, it may take up to a minute to wake up. Please try again.";
+
+// What fetch throws on a network failure: Chrome, Firefox, Safari, Node.
+const NETWORK_ERROR = /^(Failed to fetch|NetworkError when attempting to fetch resource\.?|Load failed|fetch failed)$/;
+
 /** Extracts a user-facing message from an unknown thrown value. */
 export function getErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof TypeError && NETWORK_ERROR.test(err.message)) return SERVER_UNREACHABLE_MESSAGE;
   if (err instanceof Error && err.message) return err.message;
   return fallback;
 }
