@@ -157,6 +157,22 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual(result.items[2].evidence, [])
 
 
+class SystemPromptTest(unittest.TestCase):
+
+    def test_prompt_has_matching_rules(self):
+        prompt = evidence.SYSTEM_PROMPT
+        for rule in (
+            "any one of them",          # alternatives: one is enough
+            "Name that one in the reason",
+            "substance, not exact wording",
+            "LangGraph",
+            "must cite at least one line id",   # existing rules kept
+            'counts as "partial"',
+            "Never invent experience",
+        ):
+            self.assertIn(rule, prompt)
+
+
 class EvidenceMatcherTest(unittest.TestCase):
 
     def test_no_requirements_returns_none_without_calling_llm(self):
